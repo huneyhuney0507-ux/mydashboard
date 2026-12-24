@@ -246,9 +246,9 @@
       100% { transform: translate3d(-16px, 270px, 0) rotate(12deg); opacity: 0; }
     }
     @keyframes cloudDrift {
-      0% { transform: translate3d(-24px, 0, 0); opacity: 0.25; }
-      50% { transform: translate3d(24px, 0, 0); opacity: 0.48; }
-      100% { transform: translate3d(-24px, 0, 0); opacity: 0.25; }
+      0% { transform: translate3d(-24px, 0, 0); opacity: 0.45; }
+      50% { transform: translate3d(28px, 0, 0); opacity: 0.8; }
+      100% { transform: translate3d(-24px, 0, 0); opacity: 0.45; }
     }
     .weather-raindrop {
       position: absolute;
@@ -260,8 +260,38 @@
     .weather-cloud {
       position: absolute;
       border-radius: 9999px;
-      filter: blur(8px);
-      animation: cloudDrift var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
+      filter: blur(2px);
+      animation: cloudDrift var(--dur, 10s) ease-in-out var(--delay, 0s) infinite;
+    }
+    .weather-cloud::before,
+    .weather-cloud::after {
+      content: '';
+      position: absolute;
+      border-radius: 9999px;
+      background: inherit;
+    }
+    .weather-cloud::before {
+      width: 52%;
+      height: 115%;
+      top: -48%;
+      left: 14%;
+    }
+    .weather-cloud::after {
+      width: 38%;
+      height: 90%;
+      top: -32%;
+      right: 16%;
+    }
+    @keyframes sunSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .weather-sun-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 2px dashed rgba(200, 125, 85, 0.45);
+      animation: sunSpin 18s linear infinite;
     }
   </style>
 </head>
@@ -897,6 +927,12 @@
         </label>
       </div>
       <button type="button" id="header-color-reset" class="w-full py-2 bg-cream border border-borderSubtle rounded-full text-xs font-bold text-inkMuted">デフォルト色に戻す</button>
+      <div class="pt-3 border-t border-borderSubtle space-y-2">
+        <div class="text-xs font-bold text-ink">クラウド同期 (Firebase)</div>
+        <div id="fb-auth-status" class="text-[11px] text-inkMuted">未ログイン（この端末に保存中）</div>
+        <button type="button" id="fb-login-btn" class="w-full py-2 bg-accentBlue text-white rounded-full text-xs font-bold">Googleでログインして同期</button>
+        <button type="button" id="fb-logout-btn" class="hidden w-full py-2 bg-cream border border-borderSubtle rounded-full text-xs font-bold text-inkMuted">ログアウト</button>
+      </div>
     </div>
   </div>
 
@@ -970,6 +1006,7 @@
     };
     const saveData = (k, v) => {
       try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+      if (window.__fbSave) window.__fbSave(k, v);
     };
     const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const showToast = (msg) => {
@@ -1339,7 +1376,13 @@
       let html = '';
       if (isClear) {
         themeName = 'Clear Sky';
-        html = `<span class="season-orb" style="width:120px;height:120px;top:-24px;right:10%;background:radial-gradient(circle, rgba(230,214,155,0.65) 0%, rgba(200,125,85,0.08) 70%);--dur:5.5s;--delay:0s;"></span>`;
+        html = `
+          <span class="season-orb" style="width:130px;height:130px;top:-28px;right:6%;background:radial-gradient(circle, rgba(247,217,23,0.72) 0%, rgba(247,217,23,0.22) 55%, rgba(200,125,85,0) 78%);--dur:4.5s;--delay:0s;"></span>
+          <span class="weather-sun-ring" style="width:110px;height:110px;top:-18px;right:8%;"></span>
+          <span class="season-orb" style="width:10px;height:10px;top:38%;left:14%;background:rgba(247,217,23,0.85);--dur:3.2s;--delay:0.3s;"></span>
+          <span class="season-orb" style="width:8px;height:8px;top:64%;left:42%;background:rgba(200,125,85,0.55);--dur:4.1s;--delay:0.9s;"></span>
+          <span class="season-orb" style="width:12px;height:12px;bottom:22%;right:24%;background:rgba(247,217,23,0.75);--dur:3.6s;--delay:1.4s;"></span>
+        `;
       } else if (isRain || isStorm) {
         themeName = isStorm ? 'Stormy Rain' : 'Rainy Mood';
         html = Array.from({ length: 18 }, (_, i) => `<span class="weather-raindrop" style="left:${(i * 17 + 5) % 98}%;height:${14 + (i % 4) * 6}px;background:#6B8CAE;--dur:${(1.1 + (i % 5) * 0.22).toFixed(2)}s;--delay:${(-((i * 0.27) % 1.8)).toFixed(2)}s;"></span>`).join('');
@@ -1348,7 +1391,11 @@
         html = Array.from({ length: 16 }, (_, i) => `<span class="season-flake" style="left:${(i * 19 + 7) % 96}%;width:${4 + (i % 4) * 2}px;height:${4 + (i % 4) * 2}px;background:#FFFFFF;--dur:${(6.8 + (i % 5) * 1.4).toFixed(1)}s;--delay:${(-((i * 1.2) % 7)).toFixed(2)}s;"></span>`).join('');
       } else {
         themeName = isFog ? 'Foggy Mist' : 'Cloudy Drift';
-        html = `<span class="weather-cloud" style="width:150px;height:46px;top:22px;left:6%;background:#FFFFFF;--dur:11s;--delay:0s;"></span>`;
+        html = `
+          <span class="weather-cloud" style="width:110px;height:36px;top:36px;left:8%;background:#FFFFFF;--dur:10s;--delay:0s;"></span>
+          <span class="weather-cloud" style="width:130px;height:42px;top:62px;right:10%;background:#FFFFFF;--dur:13s;--delay:-4s;"></span>
+          <span class="weather-cloud" style="width:92px;height:30px;bottom:34px;left:34%;background:#FFFFFF;--dur:11.5s;--delay:-7s;"></span>
+        `;
       }
       if (label) label.textContent = themeName;
       layer.innerHTML = html;
@@ -2243,11 +2290,30 @@
     renderTils();
     renderWishes();
     renderMoney();
+
+    // Firestoreから受け取ったデータを画面に反映するフック
+    window.__applyRemoteData = (k, val) => {
+      if (val === undefined || val === null) return;
+      try { localStorage.setItem(k, JSON.stringify(val)); } catch {}
+      if (k === KEYS.todos) { todos = val; renderTodos(); }
+      else if (k === KEYS.movies) { movies = val; renderMovies(); }
+      else if (k === KEYS.books) { books = val; renderBooks(); }
+      else if (k === KEYS.places) { places = val; renderPlaces(); }
+      else if (k === KEYS.reflections) { reflections = val; renderReflections(); }
+      else if (k === KEYS.thanks) { thanks = val; renderThanks(); }
+      else if (k === KEYS.tils) { tils = val; renderTils(); }
+      else if (k === KEYS.wishes) { wishes = val; renderWishes(); }
+      else if (k === KEYS.money && Array.isArray(val) && val.length) { moneyPeriods = val; renderMoney(); }
+      else if (k === KEYS.cats) { cats = val; renderTodos(); renderThanks(); }
+      else if (k === KEYS.tabThemes) { tabThemes = val; applyHeaderStyle(); }
+    };
   </script>
 
-  <!-- Firebase SDK (v11) 初期化 -->
+  <!-- Firebase SDK (v11) 初期化 & 同期 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC2MQMX3yucnt-BfTNx6-VI1OrRYl6AKKA",
@@ -2259,7 +2325,69 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    window.__firebaseApp = app;
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const appId = firebaseConfig.projectId || 'daily-note-app';
+
+    let currentUser = null;
+    let unsubDoc = null;
+
+    const statusEl = document.getElementById('fb-auth-status');
+    const loginBtn = document.getElementById('fb-login-btn');
+    const logoutBtn = document.getElementById('fb-logout-btn');
+
+    const userDocRef = (uid) => doc(db, 'artifacts', appId, 'users', uid, 'appdata', 'main');
+
+    window.__fbSave = async (k, v) => {
+      if (!currentUser) return;
+      try {
+        await setDoc(userDocRef(currentUser.uid), { [k]: v }, { merge: true });
+      } catch (e) {
+        console.error('Firestore save error:', e);
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (unsubDoc) { unsubDoc(); unsubDoc = null; }
+
+      if (user) {
+        if (statusEl) statusEl.textContent = `ログイン中: ${user.email || user.displayName || 'Googleアカウント'}`;
+        loginBtn?.classList.add('hidden');
+        logoutBtn?.classList.remove('hidden');
+
+        unsubDoc = onSnapshot(userDocRef(user.uid), (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          Object.entries(data).forEach(([k, v]) => {
+            if (window.__applyRemoteData) window.__applyRemoteData(k, v);
+          });
+        }, (err) => {
+          console.error('Firestore listen error:', err);
+        });
+      } else {
+        if (statusEl) statusEl.textContent = '未ログイン（この端末に保存中）';
+        loginBtn?.classList.remove('hidden');
+        logoutBtn?.classList.add('hidden');
+      }
+    });
+
+    loginBtn?.addEventListener('click', async () => {
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        console.error('Login error:', e);
+      }
+    });
+
+    logoutBtn?.addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+      } catch (e) {
+        console.error('Logout error:', e);
+      }
+    });
   </script>
 </body>
 </html>
