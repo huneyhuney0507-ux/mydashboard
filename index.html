@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>日常サポートノートアプリ</title>
+  <title>me</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -316,8 +316,9 @@
         <button type="button" onclick="openCatModal('todo')" class="px-3 py-1.5 bg-terracottaLight text-terracotta rounded-full text-xs font-bold shrink-0">カテゴリー編集</button>
       </div>
       <form id="todo-form" class="hidden bg-card border border-borderSubtle rounded-2xl p-4 shadow-sm space-y-2.5">
+        <input type="hidden" id="todo-id">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terracotta">タスクを追加</span>
+          <span id="todo-form-title" class="text-xs font-bold text-terracotta">タスクを追加</span>
           <button type="button" id="todo-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
         <input type="text" id="todo-title" required placeholder="タスク名" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta">
@@ -326,7 +327,7 @@
           <input type="date" id="todo-date" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta">
         </div>
         <textarea id="todo-note" rows="2" placeholder="メモ（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta"></textarea>
-        <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
+        <button type="submit" id="todo-submit-btn" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
       </form>
 
       <div id="todo-list" class="space-y-2.5"></div>
@@ -361,11 +362,12 @@
 
       <div id="reflect-write-wrap" class="space-y-3">
         <div class="flex items-center gap-3">
-          <h2 class="text-lg font-bold text-ink shrink-0">今日の思考記録</h2>
+          <h2 id="reflect-form-title" class="text-lg font-bold text-ink shrink-0">今日の思考記録</h2>
           <div class="flex-1 h-px bg-accentBlue/60"></div>
         </div>
 
         <form id="reflect-form" class="bg-card border border-borderSubtle rounded-xl p-4 shadow-sm space-y-4">
+          <input type="hidden" id="reflect-id">
           <div class="space-y-1">
             <label class="text-sm font-bold text-ink block">出来事</label>
             <p class="text-[11px] text-inkMuted">何があったか、ありのままに。</p>
@@ -421,7 +423,10 @@
             <input type="range" id="reflect-after-intensity" min="0" max="100" value="30" class="w-full accent-[var(--theme-accent2)] cursor-pointer">
           </div>
 
-          <button type="submit" class="px-6 py-2.5 bg-terracotta text-white rounded-md text-xs font-bold shadow-sm hover:opacity-90 transition">ノートに残す</button>
+          <div class="flex gap-2">
+            <button type="submit" id="reflect-submit-btn" class="px-6 py-2.5 bg-terracotta text-white rounded-md text-xs font-bold shadow-sm hover:opacity-90 transition">ノートに残す</button>
+            <button type="button" id="reflect-cancel-edit" class="hidden px-4 py-2.5 bg-cream border border-borderSubtle text-inkMuted rounded-md text-xs font-bold">キャンセル</button>
+          </div>
         </form>
       </div>
 
@@ -450,13 +455,14 @@
         <button type="button" onclick="openCatModal('thanks')" class="px-3 py-1.5 bg-terracottaLight text-terracotta rounded-full text-xs font-bold shrink-0">カテゴリー編集</button>
       </div>
       <form id="thanks-form" class="hidden bg-card border border-borderSubtle rounded-2xl p-4 shadow-sm space-y-2.5">
+        <input type="hidden" id="thanks-id">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terracotta">嬉しかったこと・感謝を記録</span>
+          <span id="thanks-form-title" class="text-xs font-bold text-terracotta">嬉しかったこと・感謝を記録</span>
           <button type="button" id="thanks-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
         <textarea id="thanks-text" required rows="2" placeholder="今日あったいいこと、感謝したいこと" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta"></textarea>
         <select id="thanks-cat" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta"></select>
-        <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
+        <button type="submit" id="thanks-submit-btn" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
       </form>
       <div id="thanks-list" class="space-y-2.5"></div>
     </section>
@@ -464,8 +470,9 @@
     <!-- 4. Watch (映像) タブ -->
     <section id="tab-movie" class="tab-panel hidden space-y-3">
       <form id="movie-form" class="hidden bg-card border border-borderSubtle rounded-2xl p-4 shadow-sm space-y-2.5">
+        <input type="hidden" id="movie-id">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terracotta">映像作品を追加</span>
+          <span id="movie-form-title" class="text-xs font-bold text-terracotta">映像作品を追加</span>
           <button type="button" id="movie-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
         <div class="flex gap-1.5">
@@ -493,7 +500,7 @@
           <option value="want">見たい</option><option value="done">鑑賞済み</option>
         </select>
         <textarea id="movie-memo" rows="2" placeholder="メモ・感想（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta"></textarea>
-        <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
+        <button type="submit" id="movie-submit-btn" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
       </form>
 
       <div class="flex items-center justify-between gap-2">
@@ -522,8 +529,9 @@
     <!-- 5. Read (本) タブ -->
     <section id="tab-book" class="tab-panel hidden space-y-3">
       <form id="book-form" class="hidden bg-card border border-borderSubtle rounded-2xl p-4 shadow-sm space-y-2.5">
+        <input type="hidden" id="book-id">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terracotta">本を追加</span>
+          <span id="book-form-title" class="text-xs font-bold text-terracotta">本を追加</span>
           <button type="button" id="book-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
         <div class="flex gap-1.5">
@@ -555,7 +563,7 @@
           <option value="want">読みたい</option><option value="reading">読書中</option><option value="done">読了</option>
         </select>
         <textarea id="book-memo" rows="2" placeholder="メモ・感想（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs"></textarea>
-        <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
+        <button type="submit" id="book-submit-btn" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
       </form>
 
       <div class="flex items-center justify-between gap-2">
@@ -606,7 +614,7 @@
         <input type="url" id="place-ref-url" placeholder="参考リンク（Instagramなど・任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
         <input type="url" id="place-gmap-url" placeholder="Google Maps リンク（任意・空欄でも自動生成）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
         <input type="text" id="place-memo" placeholder="メモ（営業時間・行きたい理由など）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
-        <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">ピンを保存する</button>
+        <button type="submit" id="place-submit-btn" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">ピンを保存する</button>
       </form>
 
       <div id="place-list" class="space-y-2.5"></div>
@@ -615,8 +623,9 @@
     <!-- 7. TIL (調べたことリスト) タブ -->
     <section id="tab-til" class="tab-panel hidden space-y-3">
       <form id="til-form" class="hidden bg-card border border-borderSubtle rounded-2xl p-4 shadow-sm space-y-2.5">
+        <input type="hidden" id="til-id">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terracotta">今日知ったこと（TIL）を追加</span>
+          <span id="til-form-title" class="text-xs font-bold text-terracotta">今日知ったこと（TIL）を追加</span>
           <button type="button" id="til-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
         <select id="til-cat" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
@@ -625,7 +634,7 @@
         <input type="text" id="til-word" required placeholder="キーワード・表現" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm">
         <textarea id="til-meaning" required rows="2" placeholder="意味・わかったこと" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs"></textarea>
         <input type="text" id="til-example" placeholder="例文・補足（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
-        <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
+        <button type="submit" id="til-submit-btn" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
       </form>
       <input type="text" id="til-search" placeholder="言葉や意味を検索..." class="w-full px-3.5 py-2 bg-card border border-borderSubtle rounded-full text-xs focus:outline-none focus:border-terracotta">
       <div id="til-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -641,8 +650,9 @@
     <!-- 8. Wish (ほしい物リスト) タブ -->
     <section id="tab-wish" class="tab-panel hidden space-y-3">
       <form id="wish-form" class="hidden bg-card border border-borderSubtle rounded-2xl p-4 shadow-sm space-y-2.5">
+        <input type="hidden" id="wish-id">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terracotta">ほしい物を追加</span>
+          <span id="wish-form-title" class="text-xs font-bold text-terracotta">ほしい物を追加</span>
           <button type="button" id="wish-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
         <div class="flex gap-1.5">
@@ -664,7 +674,7 @@
           <input type="number" id="wish-price" placeholder="価格（¥）" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs font-tabular focus:outline-none focus:border-terracotta">
         </div>
         <textarea id="wish-memo" rows="2" placeholder="メモ・買う理由など（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta"></textarea>
-        <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
+        <button type="submit" id="wish-submit-btn" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
       </form>
 
       <div class="flex items-center justify-between gap-2">
@@ -930,6 +940,7 @@
       <p id="td-note" class="text-xs text-ink bg-cream p-3 rounded-xl whitespace-pre-wrap"></p>
       <div class="flex gap-2 pt-1">
         <button type="button" id="td-toggle" class="flex-1 py-2 bg-terracotta text-white rounded-full text-xs font-bold">完了切替</button>
+        <button type="button" id="td-edit" class="px-4 py-2 bg-cream border border-borderSubtle text-accentBlue rounded-full text-xs font-bold">編集</button>
         <button type="button" id="td-delete" class="px-4 py-2 bg-cream border border-borderSubtle text-rose-500 rounded-full text-xs font-bold">削除</button>
       </div>
     </div>
@@ -1117,6 +1128,7 @@
         wish: 'wish-form',
       };
       if (currentTab === 'reflect') {
+        resetReflectForm();
         switchReflectSubTab('write');
         document.getElementById('reflect-event')?.focus();
         return;
@@ -1125,11 +1137,19 @@
       if (!formId) return;
       const form = document.getElementById(formId);
       if (!form) return;
-      form.classList.toggle('hidden');
-      if (!form.classList.contains('hidden')) {
+      if (form.classList.contains('hidden')) {
+        if (currentTab === 'todo') resetTodoForm();
+        if (currentTab === 'thanks') resetThanksForm();
+        if (currentTab === 'movie') resetMovieForm();
+        if (currentTab === 'book') resetBookForm();
+        if (currentTab === 'til') resetTilForm();
+        if (currentTab === 'wish') resetWishForm();
+        form.classList.remove('hidden');
         form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         const firstInput = form.querySelector('input[type="text"], input[type="url"], textarea');
         if (firstInput) firstInput.focus();
+      } else {
+        form.classList.add('hidden');
       }
     });
 
@@ -1376,6 +1396,28 @@
     let calMonth = nowDate.getMonth();
     let activeTodoDetailId = null;
 
+    const resetTodoForm = () => {
+      document.getElementById('todo-form').reset();
+      document.getElementById('todo-id').value = '';
+      document.getElementById('todo-form-title').textContent = 'タスクを追加';
+      document.getElementById('todo-submit-btn').textContent = '保存する';
+    };
+
+    window.editTodo = (id) => {
+      const t = todos.find(x => x.id === id);
+      if (!t) return;
+      const form = document.getElementById('todo-form');
+      document.getElementById('todo-id').value = t.id;
+      document.getElementById('todo-title').value = t.title;
+      document.getElementById('todo-cat').value = t.cat || getCats('todo')[0] || '日常';
+      document.getElementById('todo-date').value = t.date || '';
+      document.getElementById('todo-note').value = t.note || '';
+      document.getElementById('todo-form-title').textContent = 'タスクを編集';
+      document.getElementById('todo-submit-btn').textContent = '更新する';
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
     const renderTodos = () => {
       const catSel = document.getElementById('todo-cat');
       if (catSel) catSel.innerHTML = getCats('todo').map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
@@ -1392,6 +1434,7 @@
             <div class="text-sm font-bold ${t.done ? 'line-through text-inkMuted' : 'text-ink'}">${escapeHtml(t.title)}</div>
             ${t.note ? `<div class="text-xs text-inkMuted truncate">${escapeHtml(t.note)}</div>` : ''}
           </div>
+          <button type="button" onclick="event.stopPropagation(); editTodo('${t.id}')" class="text-xs text-accentBlue font-bold shrink-0 px-1">編集</button>
         </div>
       `).join('') || `<div class="text-center text-xs text-inkMuted py-8">タスクはまだありません</div>`;
       if (todoView === 'cal') renderTodoCalendar();
@@ -1438,6 +1481,13 @@
     };
     document.getElementById('td-close').addEventListener('click', () => { activeTodoDetailId = null; document.getElementById('todo-detail-modal').classList.add('hidden'); });
     document.getElementById('td-toggle').addEventListener('click', () => { if (activeTodoDetailId) toggleTodo(activeTodoDetailId); });
+    document.getElementById('td-edit').addEventListener('click', () => {
+      if (!activeTodoDetailId) return;
+      const targetId = activeTodoDetailId;
+      document.getElementById('todo-detail-modal').classList.add('hidden');
+      activeTodoDetailId = null;
+      editTodo(targetId);
+    });
     document.getElementById('td-delete').addEventListener('click', () => {
       if (!activeTodoDetailId) return;
       const targetId = activeTodoDetailId;
@@ -1466,22 +1516,25 @@
     });
     document.getElementById('cal-prev').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderTodoCalendar(); });
     document.getElementById('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderTodoCalendar(); });
-    document.getElementById('todo-form-close').addEventListener('click', () => document.getElementById('todo-form').classList.add('hidden'));
+    document.getElementById('todo-form-close').addEventListener('click', () => { resetTodoForm(); document.getElementById('todo-form').classList.add('hidden'); });
     document.getElementById('todo-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      todos.unshift({
-        id: 't-' + Date.now(),
+      const id = document.getElementById('todo-id').value;
+      const obj = {
+        id: id || 't-' + Date.now(),
         title: document.getElementById('todo-title').value.trim(),
         cat: document.getElementById('todo-cat').value,
         date: document.getElementById('todo-date').value,
         note: document.getElementById('todo-note').value.trim(),
-        done: false,
-      });
+        done: id ? Boolean(todos.find(x => x.id === id)?.done) : false,
+      };
+      if (id) todos = todos.map(t => t.id === id ? obj : t);
+      else todos.unshift(obj);
       saveData(KEYS.todos, todos);
-      e.target.reset();
+      resetTodoForm();
       e.target.classList.add('hidden');
       renderTodos();
-      showToast('タスクを追加しました');
+      showToast(id ? 'タスクを更新しました' : 'タスクを追加しました');
     });
 
     // 2. Unwind (振り返り) タブ
@@ -1499,6 +1552,49 @@
     ];
     let reflections = loadData(KEYS.reflections, []);
     let selectedDistortions = new Set();
+
+    const resetReflectForm = () => {
+      document.getElementById('reflect-form').reset();
+      document.getElementById('reflect-id').value = '';
+      selectedDistortions.clear();
+      document.getElementById('reflect-intensity').value = 50;
+      document.getElementById('reflect-intensity-val').textContent = '50%';
+      document.getElementById('reflect-after-check').checked = false;
+      document.getElementById('reflect-after-intensity').value = 30;
+      document.getElementById('reflect-after-val').textContent = '30%';
+      document.getElementById('reflect-after-wrap').classList.add('hidden');
+      document.getElementById('reflect-form-title').textContent = '今日の思考記録';
+      document.getElementById('reflect-submit-btn').textContent = 'ノートに残す';
+      document.getElementById('reflect-cancel-edit').classList.add('hidden');
+      renderDistortionUI();
+    };
+
+    window.editReflection = (id) => {
+      const r = reflections.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('reflect-id').value = r.id;
+      document.getElementById('reflect-event').value = r.event || '';
+      document.getElementById('reflect-thought').value = r.thought || '';
+      document.getElementById('reflect-emotion').value = r.emotion || '';
+      const iv = r.intensity != null ? r.intensity : 50;
+      document.getElementById('reflect-intensity').value = iv;
+      document.getElementById('reflect-intensity-val').textContent = `${iv}%`;
+      selectedDistortions = new Set((r.distortion || '').split('・').filter(Boolean));
+      document.getElementById('reflect-reframe').value = r.reframe || '';
+      const hasAfter = r.afterIntensity != null;
+      document.getElementById('reflect-after-check').checked = hasAfter;
+      document.getElementById('reflect-after-wrap').classList.toggle('hidden', !hasAfter);
+      if (hasAfter) {
+        document.getElementById('reflect-after-intensity').value = r.afterIntensity;
+        document.getElementById('reflect-after-val').textContent = `${r.afterIntensity}%`;
+      }
+      document.getElementById('reflect-form-title').textContent = '思考記録を編集';
+      document.getElementById('reflect-submit-btn').textContent = '更新する';
+      document.getElementById('reflect-cancel-edit').classList.remove('hidden');
+      renderDistortionUI();
+      switchReflectSubTab('write');
+    };
+    document.getElementById('reflect-cancel-edit').addEventListener('click', () => { resetReflectForm(); switchReflectSubTab('log'); });
 
     const switchReflectSubTab = (sub) => {
       document.getElementById('reflect-write-wrap').classList.toggle('hidden', sub !== 'write');
@@ -1564,7 +1660,10 @@
         <div class="bg-card border border-borderSubtle rounded-xl p-4 shadow-sm space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="text-sm font-bold text-ink">${escapeHtml(r.event)}</div>
-            <button type="button" onclick="deleteReflection('${r.id}')" class="text-xs text-inkMuted shrink-0">削除</button>
+            <div class="flex gap-2 shrink-0 text-xs">
+              <button type="button" onclick="editReflection('${r.id}')" class="text-accentBlue font-bold">編集</button>
+              <button type="button" onclick="deleteReflection('${r.id}')" class="text-inkMuted">削除</button>
+            </div>
           </div>
           ${r.thought ? `<div class="text-xs text-inkMuted">考え: ${escapeHtml(r.thought)}</div>` : ''}
           ${r.distortion ? `<div class="flex flex-wrap gap-1">${r.distortion.split('・').filter(Boolean).map(tag => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cream border border-borderSubtle text-ink">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
@@ -1575,9 +1674,10 @@
     window.deleteReflection = (id) => { askConfirm('この記録を削除しますか？', () => { reflections = reflections.filter(x => x.id !== id); saveData(KEYS.reflections, reflections); renderReflections(); }); };
     document.getElementById('reflect-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      const id = document.getElementById('reflect-id').value;
       const measureAfter = document.getElementById('reflect-after-check').checked;
-      reflections.unshift({
-        id: 'rf-' + Date.now(),
+      const obj = {
+        id: id || 'rf-' + Date.now(),
         event: document.getElementById('reflect-event').value.trim(),
         thought: document.getElementById('reflect-thought').value.trim(),
         emotion: document.getElementById('reflect-emotion').value.trim(),
@@ -1585,21 +1685,37 @@
         afterIntensity: measureAfter ? Number(document.getElementById('reflect-after-intensity').value) : null,
         distortion: [...selectedDistortions].join('・'),
         reframe: document.getElementById('reflect-reframe').value.trim(),
-      });
+      };
+      if (id) reflections = reflections.map(r => r.id === id ? obj : r);
+      else reflections.unshift(obj);
       saveData(KEYS.reflections, reflections);
-      e.target.reset();
-      selectedDistortions.clear();
-      document.getElementById('reflect-intensity-val').textContent = '50%';
-      document.getElementById('reflect-after-val').textContent = '30%';
-      document.getElementById('reflect-after-wrap').classList.add('hidden');
+      resetReflectForm();
       renderReflections();
       switchReflectSubTab('log');
-      showToast('ノートに残しました');
+      showToast(id ? '記録を更新しました' : 'ノートに残しました');
     });
 
     // 3. Wins (感謝) タブ
     let thanks = loadData(KEYS.thanks, []);
     let thanksFilter = 'all';
+    const resetThanksForm = () => {
+      document.getElementById('thanks-form').reset();
+      document.getElementById('thanks-id').value = '';
+      document.getElementById('thanks-form-title').textContent = '嬉しかったこと・感謝を記録';
+      document.getElementById('thanks-submit-btn').textContent = '保存する';
+    };
+    window.editThanks = (id) => {
+      const t = thanks.find(x => x.id === id);
+      if (!t) return;
+      const form = document.getElementById('thanks-form');
+      document.getElementById('thanks-id').value = t.id;
+      document.getElementById('thanks-text').value = t.text;
+      document.getElementById('thanks-cat').value = t.cat;
+      document.getElementById('thanks-form-title').textContent = '記録を編集';
+      document.getElementById('thanks-submit-btn').textContent = '更新する';
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
     const renderThanks = () => {
       document.getElementById('thanks-cat').innerHTML = getCats('thanks').map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       document.getElementById('thanks-filters').innerHTML = ['all', ...getCats('thanks')].map(c => `
@@ -1612,19 +1728,25 @@
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta">${escapeHtml(t.cat)}</span>
             <p class="text-sm text-ink">${escapeHtml(t.text)}</p>
           </div>
-          <button type="button" onclick="deleteThanks('${t.id}')" class="text-xs text-inkMuted shrink-0">削除</button>
+          <div class="flex gap-2 shrink-0 text-xs">
+            <button type="button" onclick="editThanks('${t.id}')" class="text-accentBlue font-bold">編集</button>
+            <button type="button" onclick="deleteThanks('${t.id}')" class="text-inkMuted">削除</button>
+          </div>
         </div>
       `).join('') || `<div class="text-center text-xs text-inkMuted py-8">まだ記録がありません</div>`;
     };
     window.setThanksFilter = (c) => { thanksFilter = c; renderThanks(); };
     window.deleteThanks = (id) => { thanks = thanks.filter(x => x.id !== id); saveData(KEYS.thanks, thanks); renderThanks(); };
-    document.getElementById('thanks-form-close').addEventListener('click', () => document.getElementById('thanks-form').classList.add('hidden'));
+    document.getElementById('thanks-form-close').addEventListener('click', () => { resetThanksForm(); document.getElementById('thanks-form').classList.add('hidden'); });
     document.getElementById('thanks-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      thanks.unshift({ id: 'th-' + Date.now(), text: document.getElementById('thanks-text').value.trim(), cat: document.getElementById('thanks-cat').value });
+      const id = document.getElementById('thanks-id').value;
+      const obj = { id: id || 'th-' + Date.now(), text: document.getElementById('thanks-text').value.trim(), cat: document.getElementById('thanks-cat').value };
+      if (id) thanks = thanks.map(x => x.id === id ? obj : x);
+      else thanks.unshift(obj);
       saveData(KEYS.thanks, thanks);
-      e.target.reset(); e.target.classList.add('hidden');
-      renderThanks(); showToast('保存しました');
+      resetThanksForm(); e.target.classList.add('hidden');
+      renderThanks(); showToast(id ? '更新しました' : '保存しました');
     });
 
     // 4. Watch (映像) タブ
@@ -1632,6 +1754,38 @@
     const MOVIE_GENRES = ['all', 'ドラマ・ヒューマン', 'コメディ', 'ホラー・スリラー', 'SF・ファンタジー', '日常・vlog', 'その他'];
     let movies = loadData(KEYS.movies, []);
     let mvStatus = 'all', mvMedia = 'all', mvGenre = 'all';
+
+    const resetMovieForm = () => {
+      document.getElementById('movie-form').reset();
+      document.getElementById('movie-id').value = '';
+      document.getElementById('movie-image').value = '';
+      document.getElementById('movie-preview-wrap').classList.add('hidden');
+      document.getElementById('movie-form-title').textContent = '映像作品を追加';
+      document.getElementById('movie-submit-btn').textContent = '保存する';
+    };
+    window.editMovie = (id) => {
+      const x = movies.find(m => m.id === id);
+      if (!x) return;
+      const form = document.getElementById('movie-form');
+      document.getElementById('movie-id').value = x.id;
+      document.getElementById('movie-title').value = x.title || '';
+      document.getElementById('movie-url').value = x.url || '';
+      document.getElementById('movie-image').value = x.image || '';
+      document.getElementById('movie-media').value = x.media || '映画';
+      document.getElementById('movie-genre').value = x.genre || 'ドラマ・ヒューマン';
+      document.getElementById('movie-status').value = x.status || 'want';
+      document.getElementById('movie-memo').value = x.memo || '';
+      if (x.image) {
+        document.getElementById('movie-preview-img').src = x.image;
+        document.getElementById('movie-preview-wrap').classList.remove('hidden');
+      } else {
+        document.getElementById('movie-preview-wrap').classList.add('hidden');
+      }
+      document.getElementById('movie-form-title').textContent = '映像作品を編集';
+      document.getElementById('movie-submit-btn').textContent = '更新する';
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
 
     const renderMovies = () => {
       document.querySelectorAll('.ms-btn').forEach(b => {
@@ -1660,9 +1814,12 @@
               <div class="text-[10px] font-bold text-ink leading-tight line-clamp-2">${escapeHtml(x.title)}</div>
               <div class="text-[8px] font-bold text-[#1E4278]/75 truncate">${escapeHtml(x.media)}</div>
             </div>
-            <div class="flex items-center justify-between pt-1 border-t border-borderSubtle/70 text-[9px]">
+            <div class="flex items-center justify-between pt-1 border-t border-borderSubtle/70 text-[9px] gap-1">
               ${x.url ? `<a href="${escapeHtml(x.url)}" target="_blank" class="text-accentBlue font-bold inline-flex items-center" aria-label="リンクを開く"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>` : `<span class="text-inkMuted/50">—</span>`}
-              <button type="button" onclick="deleteMovie('${x.id}')" class="text-inkMuted hover:text-rose-500 font-bold">削除</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editMovie('${x.id}')" class="text-accentBlue font-bold">編集</button>
+                <button type="button" onclick="deleteMovie('${x.id}')" class="text-inkMuted hover:text-rose-500 font-bold">削除</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1673,7 +1830,7 @@
     window.deleteMovie = (id) => { movies = movies.filter(x => x.id !== id); saveData(KEYS.movies, movies); renderMovies(); };
     document.querySelectorAll('.ms-btn').forEach(b => b.addEventListener('click', () => { mvStatus = b.dataset.ms; renderMovies(); }));
     document.getElementById('movie-filter-clear').addEventListener('click', () => { mvMedia = 'all'; mvGenre = 'all'; renderMovies(); });
-    document.getElementById('movie-form-close').addEventListener('click', () => document.getElementById('movie-form').classList.add('hidden'));
+    document.getElementById('movie-form-close').addEventListener('click', () => { resetMovieForm(); document.getElementById('movie-form').classList.add('hidden'); });
     document.getElementById('movie-fetch-btn').addEventListener('click', async () => {
       const url = document.getElementById('movie-url').value.trim();
       if (!url) return showToast('URLを入力してください');
@@ -1699,8 +1856,9 @@
     });
     document.getElementById('movie-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      movies.unshift({
-        id: 'mv-' + Date.now(),
+      const id = document.getElementById('movie-id').value;
+      const obj = {
+        id: id || 'mv-' + Date.now(),
         title: document.getElementById('movie-title').value.trim(),
         url: document.getElementById('movie-url').value.trim(),
         image: document.getElementById('movie-image').value.trim(),
@@ -1708,13 +1866,13 @@
         genre: document.getElementById('movie-genre').value,
         status: document.getElementById('movie-status').value,
         memo: document.getElementById('movie-memo').value.trim(),
-      });
+      };
+      if (id) movies = movies.map(x => x.id === id ? obj : x);
+      else movies.unshift(obj);
       saveData(KEYS.movies, movies);
-      e.target.reset();
-      document.getElementById('movie-image').value = '';
-      document.getElementById('movie-preview-wrap').classList.add('hidden');
+      resetMovieForm();
       e.target.classList.add('hidden');
-      renderMovies(); showToast('追加しました');
+      renderMovies(); showToast(id ? '更新しました' : '追加しました');
     });
 
     // 5. Read (本) タブ
@@ -1722,6 +1880,39 @@
     const BOOK_GENRES = ['all', '心理・自己啓発', 'ミステリー・推理', '日常・ヒューマン', 'SF・ファンタジー', 'ホラー', 'その他'];
     let books = loadData(KEYS.books, []);
     let bkStatus = 'all', bkType = 'all', bkGenre = 'all';
+
+    const resetBookForm = () => {
+      document.getElementById('book-form').reset();
+      document.getElementById('book-id').value = '';
+      document.getElementById('book-image').value = '';
+      document.getElementById('book-preview-wrap').classList.add('hidden');
+      document.getElementById('book-form-title').textContent = '本を追加';
+      document.getElementById('book-submit-btn').textContent = '保存する';
+    };
+    window.editBook = (id) => {
+      const x = books.find(b => b.id === id);
+      if (!x) return;
+      const form = document.getElementById('book-form');
+      document.getElementById('book-id').value = x.id;
+      document.getElementById('book-title').value = x.title || '';
+      document.getElementById('book-author').value = x.author || '';
+      document.getElementById('book-url').value = x.url || '';
+      document.getElementById('book-image').value = x.image || '';
+      document.getElementById('book-type').value = x.type || '小説';
+      document.getElementById('book-genre').value = x.genre || '心理・自己啓発';
+      document.getElementById('book-status').value = x.status || 'want';
+      document.getElementById('book-memo').value = x.memo || '';
+      if (x.image) {
+        document.getElementById('book-preview-img').src = x.image;
+        document.getElementById('book-preview-wrap').classList.remove('hidden');
+      } else {
+        document.getElementById('book-preview-wrap').classList.add('hidden');
+      }
+      document.getElementById('book-form-title').textContent = '本を編集';
+      document.getElementById('book-submit-btn').textContent = '更新する';
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
 
     const renderBooks = () => {
       document.querySelectorAll('.bs-btn').forEach(b => {
@@ -1750,9 +1941,12 @@
               <div class="text-[10px] font-bold text-ink leading-tight line-clamp-2">${escapeHtml(x.title)}</div>
               ${x.author ? `<div class="text-[8px] text-inkMuted truncate">${escapeHtml(x.author)}</div>` : `<div class="text-[8px] font-bold text-[#1E4278]/75 truncate">${escapeHtml(x.type)}</div>`}
             </div>
-            <div class="flex items-center justify-between pt-1 border-t border-borderSubtle/70 text-[9px]">
+            <div class="flex items-center justify-between pt-1 border-t border-borderSubtle/70 text-[9px] gap-1">
               ${x.url ? `<a href="${escapeHtml(x.url)}" target="_blank" class="text-accentBlue font-bold inline-flex items-center" aria-label="リンクを開く"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>` : `<span class="text-inkMuted/50">—</span>`}
-              <button type="button" onclick="deleteBook('${x.id}')" class="text-inkMuted hover:text-rose-500 font-bold">削除</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editBook('${x.id}')" class="text-accentBlue font-bold">編集</button>
+                <button type="button" onclick="deleteBook('${x.id}')" class="text-inkMuted hover:text-rose-500 font-bold">削除</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1763,7 +1957,7 @@
     window.deleteBook = (id) => { books = books.filter(x => x.id !== id); saveData(KEYS.books, books); renderBooks(); };
     document.querySelectorAll('.bs-btn').forEach(b => b.addEventListener('click', () => { bkStatus = b.dataset.bs; renderBooks(); }));
     document.getElementById('book-filter-clear').addEventListener('click', () => { bkType = 'all'; bkGenre = 'all'; renderBooks(); });
-    document.getElementById('book-form-close').addEventListener('click', () => document.getElementById('book-form').classList.add('hidden'));
+    document.getElementById('book-form-close').addEventListener('click', () => { resetBookForm(); document.getElementById('book-form').classList.add('hidden'); });
     document.getElementById('book-fetch-btn').addEventListener('click', async () => {
       const url = document.getElementById('book-url').value.trim();
       if (!url) return showToast('URLを入力してください');
@@ -1789,8 +1983,9 @@
     });
     document.getElementById('book-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      books.unshift({
-        id: 'bk-' + Date.now(),
+      const id = document.getElementById('book-id').value;
+      const obj = {
+        id: id || 'bk-' + Date.now(),
         title: document.getElementById('book-title').value.trim(),
         author: document.getElementById('book-author').value.trim(),
         url: document.getElementById('book-url').value.trim(),
@@ -1799,13 +1994,13 @@
         genre: document.getElementById('book-genre').value,
         status: document.getElementById('book-status').value,
         memo: document.getElementById('book-memo').value.trim(),
-      });
+      };
+      if (id) books = books.map(x => x.id === id ? obj : x);
+      else books.unshift(obj);
       saveData(KEYS.books, books);
-      e.target.reset();
-      document.getElementById('book-image').value = '';
-      document.getElementById('book-preview-wrap').classList.add('hidden');
+      resetBookForm();
       e.target.classList.add('hidden');
-      renderBooks(); showToast('追加しました');
+      renderBooks(); showToast(id ? '更新しました' : '追加しました');
     });
 
     // 6. Spots (場所) タブ
@@ -1849,7 +2044,7 @@
             </div>
           </div>
           <div class="flex gap-2 shrink-0 text-xs">
-            <button type="button" onclick="editPlace('${p.id}')" class="text-inkMuted">編集</button>
+            <button type="button" onclick="editPlace('${p.id}')" class="text-accentBlue font-bold">編集</button>
             <button type="button" onclick="deletePlace('${p.id}')" class="text-rose-500">削除</button>
           </div>
         </div>`;
@@ -1865,7 +2060,9 @@
       document.getElementById('place-ref-url').value = p.refUrl || '';
       document.getElementById('place-gmap-url').value = p.gmapUrl || '';
       document.getElementById('place-memo').value = p.memo || '';
+      document.getElementById('place-submit-btn').textContent = 'ピンを更新する';
       if (map && p.lat && p.lng) map.setView([p.lat, p.lng], 14);
+      document.getElementById('place-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
     window.deletePlace = (id) => { places = places.filter(x => x.id !== id); saveData(KEYS.places, places); renderPlaces(); };
     document.getElementById('place-search-btn').addEventListener('click', async () => {
@@ -1925,13 +2122,34 @@
       saveData(KEYS.places, places);
       e.target.reset();
       document.getElementById('place-id').value = '';
+      document.getElementById('place-submit-btn').textContent = 'ピンを保存する';
       renderPlaces();
-      showToast('場所を保存しました');
+      showToast(id ? '場所を更新しました' : '場所を保存しました');
     });
 
     // 7. TIL タブ
     let tils = loadData(KEYS.tils, []);
     let tilFilter = 'all';
+    const resetTilForm = () => {
+      document.getElementById('til-form').reset();
+      document.getElementById('til-id').value = '';
+      document.getElementById('til-form-title').textContent = '今日知ったこと（TIL）を追加';
+      document.getElementById('til-submit-btn').textContent = '保存する';
+    };
+    window.editTil = (id) => {
+      const t = tils.find(x => x.id === id);
+      if (!t) return;
+      const form = document.getElementById('til-form');
+      document.getElementById('til-id').value = t.id;
+      document.getElementById('til-cat').value = t.cat || '英語';
+      document.getElementById('til-word').value = t.word || '';
+      document.getElementById('til-meaning').value = t.meaning || '';
+      document.getElementById('til-example').value = t.example || '';
+      document.getElementById('til-form-title').textContent = 'TILを編集';
+      document.getElementById('til-submit-btn').textContent = '更新する';
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
     const renderTils = () => {
       const q = (document.getElementById('til-search')?.value || '').trim().toLowerCase();
       document.querySelectorAll('.tc-btn').forEach(b => {
@@ -1947,28 +2165,34 @@
             <div class="text-xs text-ink">${escapeHtml(t.meaning)}</div>
             ${t.example ? `<div class="text-[11px] text-inkMuted">${escapeHtml(t.example)}</div>` : ''}
           </div>
-          <button type="button" onclick="deleteTil('${t.id}')" class="text-xs text-inkMuted shrink-0">削除</button>
+          <div class="flex gap-2 shrink-0 text-xs">
+            <button type="button" onclick="editTil('${t.id}')" class="text-accentBlue font-bold">編集</button>
+            <button type="button" onclick="deleteTil('${t.id}')" class="text-inkMuted">削除</button>
+          </div>
         </div>
       `).join('') || `<div class="text-center text-xs text-inkMuted py-8">まだ記録がありません</div>`;
     };
     window.deleteTil = (id) => { tils = tils.filter(x => x.id !== id); saveData(KEYS.tils, tils); renderTils(); };
     document.querySelectorAll('.tc-btn').forEach(b => b.addEventListener('click', () => { tilFilter = b.dataset.tc; renderTils(); }));
     document.getElementById('til-search').addEventListener('input', renderTils);
-    document.getElementById('til-form-close').addEventListener('click', () => document.getElementById('til-form').classList.add('hidden'));
+    document.getElementById('til-form-close').addEventListener('click', () => { resetTilForm(); document.getElementById('til-form').classList.add('hidden'); });
     document.getElementById('til-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      tils.unshift({
-        id: 'til-' + Date.now(),
+      const id = document.getElementById('til-id').value;
+      const obj = {
+        id: id || 'til-' + Date.now(),
         cat: document.getElementById('til-cat').value,
         word: document.getElementById('til-word').value.trim(),
         meaning: document.getElementById('til-meaning').value.trim(),
         example: document.getElementById('til-example').value.trim(),
-      });
+      };
+      if (id) tils = tils.map(x => x.id === id ? obj : x);
+      else tils.unshift(obj);
       saveData(KEYS.tils, tils);
       tilFilter = 'all';
       document.getElementById('til-search').value = '';
-      e.target.reset(); e.target.classList.add('hidden');
-      renderTils(); showToast('保存しました');
+      resetTilForm(); e.target.classList.add('hidden');
+      renderTils(); showToast(id ? '更新しました' : '保存しました');
     });
 
     // 8. Wish タブ
@@ -1978,6 +2202,36 @@
       high: { label: '高', order: 0, cls: 'bg-terracotta text-white' },
       mid: { label: '中', order: 1, cls: 'bg-accentBlue/15 text-accentBlue' },
       low: { label: '低', order: 2, cls: 'bg-cream text-inkMuted' },
+    };
+    const resetWishForm = () => {
+      document.getElementById('wish-form').reset();
+      document.getElementById('wish-id').value = '';
+      document.getElementById('wish-image').value = '';
+      document.getElementById('wish-preview-wrap').classList.add('hidden');
+      document.getElementById('wish-form-title').textContent = 'ほしい物を追加';
+      document.getElementById('wish-submit-btn').textContent = '保存する';
+    };
+    window.editWish = (id) => {
+      const w = wishes.find(x => x.id === id);
+      if (!w) return;
+      const form = document.getElementById('wish-form');
+      document.getElementById('wish-id').value = w.id;
+      document.getElementById('wish-url').value = w.url || '';
+      document.getElementById('wish-image').value = w.image || '';
+      document.getElementById('wish-title').value = w.title || '';
+      document.getElementById('wish-priority').value = w.priority || 'mid';
+      document.getElementById('wish-price').value = w.price || '';
+      document.getElementById('wish-memo').value = w.memo || '';
+      if (w.image) {
+        document.getElementById('wish-preview-img').src = w.image;
+        document.getElementById('wish-preview-wrap').classList.remove('hidden');
+      } else {
+        document.getElementById('wish-preview-wrap').classList.add('hidden');
+      }
+      document.getElementById('wish-form-title').textContent = 'ほしい物を編集';
+      document.getElementById('wish-submit-btn').textContent = '更新する';
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
 
     const renderWishes = () => {
@@ -2003,14 +2257,17 @@
               ${w.memo ? `<div class="text-xs text-inkMuted">${escapeHtml(w.memo)}</div>` : ''}
               ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" class="text-[11px] text-accentBlue underline inline-block">リンクを開く</a>` : ''}
             </div>
-            <button type="button" onclick="deleteWish('${w.id}')" class="text-xs text-inkMuted shrink-0">削除</button>
+            <div class="flex flex-col gap-1 shrink-0 text-xs text-right">
+              <button type="button" onclick="editWish('${w.id}')" class="text-accentBlue font-bold">編集</button>
+              <button type="button" onclick="deleteWish('${w.id}')" class="text-inkMuted">削除</button>
+            </div>
           </div>
         `;
       }).join('') || `<div class="text-center text-xs text-inkMuted py-8">ほしい物はまだありません</div>`;
     };
     window.deleteWish = (id) => { wishes = wishes.filter(x => x.id !== id); saveData(KEYS.wishes, wishes); renderWishes(); };
     document.querySelectorAll('.wp-btn').forEach(b => b.addEventListener('click', () => { wishPriorityFilter = b.dataset.wp; renderWishes(); }));
-    document.getElementById('wish-form-close').addEventListener('click', () => document.getElementById('wish-form').classList.add('hidden'));
+    document.getElementById('wish-form-close').addEventListener('click', () => { resetWishForm(); document.getElementById('wish-form').classList.add('hidden'); });
     document.getElementById('wish-fetch-btn').addEventListener('click', async () => {
       const url = document.getElementById('wish-url').value.trim();
       if (!url) return showToast('URLを入力してください');
@@ -2036,22 +2293,23 @@
     });
     document.getElementById('wish-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      wishes.unshift({
-        id: 'ws-' + Date.now(),
+      const id = document.getElementById('wish-id').value;
+      const obj = {
+        id: id || 'ws-' + Date.now(),
         title: document.getElementById('wish-title').value.trim(),
         url: document.getElementById('wish-url').value.trim(),
         image: document.getElementById('wish-image').value.trim(),
         priority: document.getElementById('wish-priority').value,
         price: Number(document.getElementById('wish-price').value) || 0,
         memo: document.getElementById('wish-memo').value.trim(),
-      });
+      };
+      if (id) wishes = wishes.map(x => x.id === id ? obj : x);
+      else wishes.unshift(obj);
       saveData(KEYS.wishes, wishes);
-      e.target.reset();
-      document.getElementById('wish-image').value = '';
-      document.getElementById('wish-preview-wrap').classList.add('hidden');
+      resetWishForm();
       e.target.classList.add('hidden');
       renderWishes();
-      showToast('ほしい物を追加しました');
+      showToast(id ? '更新しました' : 'ほしい物を追加しました');
     });
 
     // 9. Money (家計簿) タブ
