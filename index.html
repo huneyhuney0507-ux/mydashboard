@@ -45,7 +45,7 @@
     body {
       font-family: "A-OTF A1 Gothic Std", "A1 Gothic", "A1ゴシック", "Poppins", sans-serif;
       background-color: var(--theme-base);
-      background-image: radial-gradient(rgba(35, 86, 168, 0.08) 1px, transparent 1px);
+      background-image: radial-gradient(color-mix(in srgb, var(--theme-text) 8%, transparent) 1px, transparent 1px);
       background-size: 16px 16px;
       color: var(--theme-text);
       -webkit-tap-highlight-color: transparent;
@@ -82,18 +82,35 @@
     #place-map { height: 240px; width: 100%; border-radius: 16px; border: 1.5px solid #E2DDD5; z-index: 1; }
 
     .header-float {
-      box-shadow: 0 4px 0 rgba(35, 86, 168, 0.08);
+      box-shadow: none;
     }
     .nav-float {
-      box-shadow: 0 -4px 0 rgba(35, 86, 168, 0.08);
+      box-shadow: none;
     }
 
     /* Cozy ZINE風カード枠線（フィルターボタン・入力欄は除外） */
     main .bg-card:not(button):not(input):not(select):not(textarea) {
-      background-color: var(--cozy-cream);
-      border: 2px solid var(--cozy-blue);
-      box-shadow: 3px 3px 0 rgba(35, 86, 168, 0.14);
+      background-color: var(--theme-surface, #FFFDF4);
+      border: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }
+
+    /* 完了したToDoカードは少し暗くする */
+    main .bg-card.todo-done {
+      background-color: color-mix(in srgb, var(--theme-surface, #FFFDF4) 90%, #4A4438);
+    }
+
+    .home-tile { display:flex; flex-direction:column; gap:4px; min-width:0; padding:14px; text-align:left; color:var(--theme-text); background:var(--theme-surface,#FFFDF4); border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+    .home-tile-name { font-size:14px; font-weight:700; }
+    .home-tile-main { color:#9A9A9A; font-size:15px; font-weight:700; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+    .home-tile-sub { font-size:11px; white-space:pre-line; }
+    .home-bar { height:8px; border-radius:9px; background:color-mix(in srgb, var(--theme-text) 16%, transparent); overflow:hidden; }
+    .home-bar span { display:block; height:100%; background:var(--theme-accent1); }
+    .home-cal { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; font-size:12px; }
+    .home-cal i { font-style:normal; padding:3px 0 7px; position:relative; }
+    .home-cal .today { background:color-mix(in srgb, var(--theme-accent2) 55%, transparent); border-radius:8px; font-weight:700; }
+    .home-cal .marked::after { content:''; position:absolute; bottom:1px; left:calc(50% - 3px); width:6px; height:6px; border-radius:50%; background:var(--theme-accent1); }
+    #home-pick-next { width:44px; height:44px; flex:none; border-radius:50%; background:color-mix(in srgb, var(--theme-accent2) 55%, transparent); font-size:20px; color:var(--theme-text); }
 
     /* フィルターチップは枠線・影なしですっきり */
     main button.bg-card,
@@ -121,11 +138,11 @@
       position: relative;
       overflow: hidden;
       min-height: 240px;
-      border: 2.5px solid var(--cozy-blue) !important;
+      border: 0 !important;
       background-color: #FDF7E7;
-      background-image: radial-gradient(rgba(35, 86, 168, 0.16) 1.4px, transparent 1.4px);
+      background-image: radial-gradient(color-mix(in srgb, var(--theme-text) 14%, transparent) 1.4px, transparent 1.4px);
       background-size: 10px 10px;
-      box-shadow: 4px 4px 0 rgba(35, 86, 168, 0.16) !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
     }
     .home-season-layer {
       position: absolute;
@@ -293,12 +310,21 @@
       border: 2px dashed rgba(200, 125, 85, 0.45);
       animation: sunSpin 18s linear infinite;
     }
+    /* ヒーローカードを静かに */
+    .home-hero-card { background-image:none; padding-bottom:60px !important; }
+    .home-season-layer { display:none; }
+    /* 夜の雪のヒーローカード */
+    body #home-hero-card { background:linear-gradient(180deg,#0B1538 0%,#172A63 65%,#22366F 100%) !important; border-color:#0B1538 !important; }
+    body #home-hero-card #home-datetime, body #home-hero-card #home-greeting { color:var(--sky-text,#F4F6FF) !important; }
+    body #home-hero-card #home-greeting { padding-right:52px; }
+    body #home-hero-card #home-weather-btn { background:var(--sky-chip,rgba(255,255,255,.14)) !important; color:var(--sky-text,#FFE3BC) !important; }
+    #home-hero-card #home-greeting { position:relative; top:-5px; }
   </style>
 </head>
 <body class="min-h-screen pb-24">
 
   <!-- ヘッダー -->
-  <header id="app-header" class="sticky top-0 z-20 bg-[#FDF7E7]/95 backdrop-blur-md border-b-2 border-[#2356A8] header-float transition-colors">
+  <header id="app-header" class="sticky top-0 z-20 bg-[#FDF7E7]/95 backdrop-blur-md header-float transition-colors">
     <div class="max-w-lg mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span id="header-icon" class="text-ink"></span>
@@ -306,7 +332,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button type="button" id="header-add-btn" class="hidden px-3.5 py-1.5 bg-terracotta text-white rounded-full text-xs font-bold shadow-sm">＋ 追加</button>
-        <button type="button" id="header-settings-btn" class="w-8 h-8 rounded-full bg-card border border-borderSubtle flex items-center justify-center text-inkMuted" aria-label="テーマ色設定">
+        <button type="button" id="header-settings-btn" class="w-8 h-8 rounded-full bg-card border border-borderSubtle flex items-center justify-center text-inkMuted" aria-label="Theme color settings">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </button>
       </div>
@@ -327,10 +353,15 @@
         <div class="home-hero-content py-7 sm:py-8">
           <div id="home-greeting" class="text-lg font-bold text-ink tracking-tight leading-snug"></div>
         </div>
-        <div class="home-hero-content flex items-center justify-between text-[11px] text-inkMuted">
-          <span id="home-season-label" class="font-medium tracking-wide"></span>
-          <span>Tap weather to refresh</span>
-        </div>
+        <canvas id="mini-snow" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none" role="img" aria-label="Snow and a golden retriever"></canvas>
+      </div>
+
+      <div id="home-pick" class="bg-card border border-borderSubtle rounded-2xl p-3.5 flex items-center gap-3">
+        <button type="button" id="home-pick-open" class="flex-1 min-w-0 text-left">
+          <span class="block text-[11px] font-bold text-terracotta">Today's pick</span>
+          <span id="home-pick-text" class="block text-sm font-bold text-ink"></span>
+        </button>
+        <button type="button" id="home-pick-next" aria-label="Show another pick">↻</button>
       </div>
 
       <div id="home-category-grid" class="grid grid-cols-2 gap-2.5"></div>
@@ -347,9 +378,10 @@
       </div>
       <form id="todo-form" class="hidden bg-card border border-borderSubtle rounded-2xl p-4 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terracotta">タスクを追加</span>
+          <span id="todo-form-heading" class="text-xs font-bold text-terracotta">タスクを追加</span>
           <button type="button" id="todo-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
+        <input type="hidden" id="todo-id">
         <input type="text" id="todo-title" required placeholder="タスク名" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta">
         <div class="grid grid-cols-2 gap-2">
           <select id="todo-cat" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta"></select>
@@ -484,6 +516,7 @@
           <span class="text-xs font-bold text-terracotta">嬉しかったこと・感謝を記録</span>
           <button type="button" id="thanks-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
+        <input type="hidden" id="thanks-id">
         <textarea id="thanks-text" required rows="2" placeholder="今日あったいいこと、感謝したいこと" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta"></textarea>
         <select id="thanks-cat" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta"></select>
         <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
@@ -498,6 +531,7 @@
           <span class="text-xs font-bold text-terracotta">映像作品を追加</span>
           <button type="button" id="movie-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
+        <input type="hidden" id="movie-id">
         <div class="flex gap-1.5">
           <input type="url" id="movie-url" placeholder="参照リンクURL（貼って「取得」でポスター・タイトル取得）" class="flex-1 min-w-0 px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta">
           <button type="button" id="movie-fetch-btn" class="px-3 py-2 bg-accentBlue text-white rounded-xl text-xs font-bold shrink-0">取得</button>
@@ -506,7 +540,7 @@
           <img id="movie-preview-img" src="" alt="ポスタープレビュー" class="w-10 h-14 rounded-md object-cover bg-white border border-borderSubtle shrink-0">
           <div class="text-[11px] text-inkMuted truncate">ポスター画像を取得しました</div>
         </div>
-        <input type="hidden" id="movie-image">
+        <input type="url" id="movie-image" placeholder="画像URLを直接貼ることもできます（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta">
         <input type="text" id="movie-title" required placeholder="タイトル（映画・ドラマ・アニメ等）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta">
         <div class="grid grid-cols-2 gap-2">
           <select id="movie-media" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
@@ -556,6 +590,7 @@
           <span class="text-xs font-bold text-terracotta">本を追加</span>
           <button type="button" id="book-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
+        <input type="hidden" id="book-id">
         <div class="flex gap-1.5">
           <input type="url" id="book-url" placeholder="参照リンクURL（貼って「取得」で表紙・タイトル取得）" class="flex-1 min-w-0 px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta">
           <button type="button" id="book-fetch-btn" class="px-3 py-2 bg-accentBlue text-white rounded-xl text-xs font-bold shrink-0">取得</button>
@@ -564,7 +599,7 @@
           <img id="book-preview-img" src="" alt="表紙プレビュー" class="w-10 h-14 rounded-md object-cover bg-white border border-borderSubtle shrink-0">
           <div class="text-[11px] text-inkMuted truncate">表紙画像を取得しました</div>
         </div>
-        <input type="hidden" id="book-image">
+        <input type="url" id="book-image" placeholder="画像URLを直接貼ることもできます（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta">
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="book-title" required placeholder="本のタイトル" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm">
           <input type="text" id="book-author" placeholder="著者（任意）" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
@@ -649,6 +684,7 @@
           <span class="text-xs font-bold text-terracotta">今日知ったこと（TIL）を追加</span>
           <button type="button" id="til-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
+        <input type="hidden" id="til-id">
         <select id="til-cat" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
           <option value="英語">英語</option><option value="日本語">日本語</option><option value="雑学">雑学</option><option value="その他">その他</option>
         </select>
@@ -675,6 +711,7 @@
           <span class="text-xs font-bold text-terracotta">ほしい物を追加</span>
           <button type="button" id="wish-form-close" class="text-xs text-inkMuted">閉じる</button>
         </div>
+        <input type="hidden" id="wish-id">
         <div class="flex gap-1.5">
           <input type="url" id="wish-url" placeholder="商品URL（貼って「取得」で写真・タイトル取得）" class="flex-1 min-w-0 px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta">
           <button type="button" id="wish-fetch-btn" class="px-3 py-2 bg-accentBlue text-white rounded-xl text-xs font-bold shrink-0">取得</button>
@@ -683,7 +720,7 @@
           <img id="wish-preview-img" src="" alt="カバープレビュー" class="w-12 h-12 rounded-lg object-cover bg-white border border-borderSubtle shrink-0">
           <div id="wish-preview-status" class="text-[11px] text-inkMuted truncate">取得しました</div>
         </div>
-        <input type="hidden" id="wish-image">
+        <input type="url" id="wish-image" placeholder="画像URLを直接貼ることもできます（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta">
         <input type="text" id="wish-title" required placeholder="商品名・タイトル" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta">
         <div class="grid grid-cols-2 gap-2">
           <select id="wish-priority" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
@@ -826,7 +863,7 @@
   </main>
 
   <!-- 下部固定ナビゲーションバー（5ボタン：More方式） -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#FDF7E7]/95 backdrop-blur-md border-t-2 border-[#2356A8] nav-float nav-safe">
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#FDF7E7]/95 backdrop-blur-md nav-float nav-safe">
     <div class="max-w-lg mx-auto grid grid-cols-5">
       <button data-tab="home" class="nav-btn is-active py-2 px-1 flex flex-col items-center justify-center text-terracotta">
         <span class="nav-pill">
@@ -966,6 +1003,7 @@
       <p id="td-note" class="text-xs text-ink bg-cream p-3 rounded-xl whitespace-pre-wrap"></p>
       <div class="flex gap-2 pt-1">
         <button type="button" id="td-toggle" class="flex-1 py-2 bg-terracotta text-white rounded-full text-xs font-bold">完了切替</button>
+        <button type="button" id="td-edit" class="px-4 py-2 bg-cream border border-borderSubtle text-accentBlue rounded-full text-xs font-bold">編集</button>
         <button type="button" id="td-delete" class="px-4 py-2 bg-cream border border-borderSubtle text-rose-500 rounded-full text-xs font-bold">削除</button>
       </div>
     </div>
@@ -1073,6 +1111,8 @@
 
       const root = document.documentElement;
       root.style.setProperty('--theme-base', theme.base);
+      // カードの色は背景色から作る
+      root.style.setProperty('--theme-surface', `color-mix(in srgb, ${theme.base}, #fff ${isDarkHex(theme.base) ? 10 : 70}%)`);
       root.style.setProperty('--theme-chrome', theme.chrome);
       root.style.setProperty('--theme-accent1', theme.accent1);
       root.style.setProperty('--theme-accent2', theme.accent2);
@@ -1090,6 +1130,7 @@
     };
 
     const switchTab = (tab) => {
+      if (tab === 'home') setTimeout(renderHome);
       const prevTab = currentTab;
       currentTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => {
@@ -1249,15 +1290,15 @@
 
     // 0. Home タブ
     const HOME_CARDS = [
-      { tab: 'todo', title: 'ToDo', prompt: 'Sort out what you need to do today?', bg: 'bg-[#FDE96A]', badge: 'text-[#1E4278]' },
-      { tab: 'money', title: 'Money', prompt: 'Check where your budget stands right now?', bg: 'bg-[#E5F0FF]', badge: 'text-[#1E54A8]' },
-      { tab: 'til', title: 'TIL', prompt: 'Jot down something new you learned?', bg: 'bg-[#FFFDF4]', badge: 'text-[#1E4278]' },
-      { tab: 'movie', title: 'Watch', prompt: 'Queue up a show or movie to watch?', bg: 'bg-[#F9B4A6]', badge: 'text-[#1E4278]' },
-      { tab: 'book', title: 'Read', prompt: 'Add a book to your reading pile?', bg: 'bg-[#FFFDF4]', badge: 'text-[#1E54A8]' },
-      { tab: 'wish', title: 'Wish', prompt: 'Save something you want to buy later?', bg: 'bg-[#FDE96A]/85', badge: 'text-[#1E4278]' },
-      { tab: 'place', title: 'Spots', prompt: 'Drop a pin for a place to visit?', bg: 'bg-[#DDF2E5]', badge: 'text-[#1E4278]' },
-      { tab: 'thanks', title: 'Wins', prompt: 'Save a small win or good moment?', bg: 'bg-[#F9B4A6]/85', badge: 'text-[#1E4278]' },
-      { tab: 'reflect', title: 'Unwind', prompt: 'Unpack whatever is rattling in your head?', bg: 'bg-[#E5F0FF]', badge: 'text-[#1E54A8]' },
+      { tab: 'todo', title: 'ToDo', prompt: 'Sort out what you need to do today?' },
+      { tab: 'money', title: 'Money', prompt: 'Check where your budget stands right now?' },
+      { tab: 'til', title: 'TIL', prompt: 'Jot down something new you learned?' },
+      { tab: 'movie', title: 'Watch', prompt: 'Queue up a show or movie to watch?' },
+      { tab: 'book', title: 'Read', prompt: 'Add a book to your reading pile?' },
+      { tab: 'wish', title: 'Wish', prompt: 'Save something you want to buy later?' },
+      { tab: 'place', title: 'Spots', prompt: 'Drop a pin for a place to visit?' },
+      { tab: 'thanks', title: 'Wins', prompt: 'Save a small win or good moment?' },
+      { tab: 'reflect', title: 'Unwind', prompt: 'Unpack whatever is rattling in your head?' },
     ];
 
     const getCasualGreeting = (hour) => {
@@ -1351,16 +1392,66 @@
       renderHomeSeasonAnimation(currentWeatherCode);
       const grid = document.getElementById('home-category-grid');
       if (!grid) return;
+      // 各タブの中身をひと目でわかるカードにする
+      const list = (k) => { const v = loadData(KEYS[k], []); return Array.isArray(v) ? v : []; };
+      const todos = list('todos'), open = todos.filter(t => !t.done);
+      const books = list('books'), movies = list('movies');
+      const reading = books.find(b => b.status === 'reading'), toWatch = movies.find(m => m.status === 'want');
+      const info = {
+        todo: [`${open.length} left`, open.slice(0, 3).map(t => t.title).join('\n') || 'All done'],
+        money: [list('money')[0]?.label || 'No entry', 'Budget'],
+        til: [list('tils')[0]?.word || 'Nothing yet', 'Latest word'],
+        movie: [toWatch?.title || 'Nothing yet', 'Watch next'],
+        book: [reading?.title || books.find(b => b.status === 'want')?.title || 'Nothing yet', reading ? 'Reading now' : 'Read next'],
+        wish: [list('wishes')[0]?.title || 'Nothing yet', `Saved items: ${list('wishes').length}`],
+        place: [`Spots: ${list('places').length}`, 'To visit and visited'],
+        thanks: [list('thanks')[0]?.text || 'Nothing yet', 'Latest win'],
+        reflect: [`Entries: ${list('reflections').length}`, 'Reflections'],
+      };
+      const done = todos.length ? Math.round((todos.length - open.length) / todos.length * 100) : 0;
       grid.innerHTML = HOME_CARDS.map(c => `
-        <button type="button" onclick="switchTab('${c.tab}')" class="${c.bg} border-2 border-[#2356A8] rounded-2xl p-3.5 text-left flex flex-col justify-between min-h-[104px] shadow-[3px_3px_0_rgba(35,86,168,0.16)] hover:opacity-95 transition">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <span class="text-sm font-bold tracking-wide ${c.badge}">${escapeHtml(c.title)}</span>
-            <svg class="w-3.5 h-3.5 text-[#2356A8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
-          </div>
-          <p class="text-[11px] font-medium text-[#1E4278]/90 leading-snug mt-2">${escapeHtml(c.prompt)}</p>
-        </button>
+        <button type="button" onclick="switchTab('${c.tab}')" class="home-tile ${c.tab === 'todo' ? 'col-span-2' : ''}">
+          <span class="home-tile-name">${escapeHtml(c.title)}</span>
+          <span class="home-tile-main">${escapeHtml(info[c.tab][0])}</span>
+          <span class="home-tile-sub">${escapeHtml(info[c.tab][1])}</span>
+          ${c.tab === 'todo' ? `<span class="home-bar"><span style="width:${done}%"></span></span>` : ''}
+        </button>${c.tab === 'todo' ? homeCalendar(todos) : ''}
       `).join('');
+      renderPick(open, { movies, books, tils: list('tils'), thanks: list('thanks') });
     };
+
+    // 予定がある日に丸がつくミニカレンダー
+    const homeCalendar = (todos) => {
+      const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+      const marked = new Set(todos.filter(t => !t.done && t.date).map(t => t.date));
+      const cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<b>${d}</b>`);
+      for (let i = 0; i < new Date(y, m, 1).getDay(); i++) cells.push('<i></i>');
+      for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+        const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        cells.push(`<i class="${d === now.getDate() ? 'today' : ''} ${marked.has(key) ? 'marked' : ''}">${d}</i>`);
+      }
+      return `<button type="button" onclick="switchTab('todo'); document.getElementById('todo-view-cal').click()" class="home-tile col-span-2">
+        <span class="home-tile-name">${now.toLocaleDateString('en-US', { month: 'long' })} plans</span><span class="home-cal">${cells.join('')}</span></button>`;
+    };
+
+    let pickIndex = 0, picks = [];
+    const showPick = () => { document.getElementById('home-pick-text').textContent = picks[pickIndex % picks.length][0]; };
+    const renderPick = (open, d) => {
+      const today = new Date().toLocaleDateString('sv-SE');
+      picks = open.filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2).map(t => {
+        const n = Math.round((new Date(t.date) - new Date(today)) / 864e5);
+        return [`${t.title}: ${n ? `in ${n} day${n > 1 ? 's' : ''}` : 'today'}`, 'todo'];
+      });
+      const some = (a) => a[new Date().getDate() % a.length];
+      const movie = some(d.movies.filter(x => x.status === 'want')), til = some(d.tils), win = some(d.thanks);
+      if (movie) picks.push([`How about watching “${movie.title}” tonight?`, 'movie']);
+      if (til) picks.push([`Remember this one? “${til.word}”`, 'til']);
+      if (win) picks.push([`A good moment: ${win.text}`, 'thanks']);
+      if (!picks.length) picks = [['Take it slow today', 'todo']];
+      showPick();
+    };
+    document.getElementById('home-pick-next').addEventListener('click', () => { pickIndex++; showPick(); });
+    document.getElementById('home-pick-open').addEventListener('click', () => switchTab(picks[pickIndex % picks.length][1]));
 
     const renderHomeSeasonAnimation = (code = currentWeatherCode) => {
       const layer = document.getElementById('home-season-layer');
@@ -1423,14 +1514,67 @@
     let calMonth = nowDate.getMonth();
     let activeTodoDetailId = null;
 
+    const enableDragSort = (containerEl, getArray, setArray, storageKey, rerender) => {
+      if (!containerEl) return;
+      let dragId = null;
+      const items = [...containerEl.querySelectorAll('[data-sort-id]')];
+      items.forEach(el => {
+        el.setAttribute('draggable', 'true');
+        el.style.cursor = 'grab';
+        el.addEventListener('dragstart', (e) => {
+          dragId = el.dataset.sortId;
+          el.classList.add('opacity-60', 'scale-[0.98]');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', dragId);
+          }
+        });
+        el.addEventListener('dragend', () => {
+          dragId = null;
+          el.classList.remove('opacity-60', 'scale-[0.98]');
+          items.forEach(i => i.classList.remove('ring-2', 'ring-accentBlue'));
+        });
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (dragId && dragId !== el.dataset.sortId) {
+            el.classList.add('ring-2', 'ring-accentBlue');
+          }
+        });
+        el.addEventListener('dragleave', () => {
+          el.classList.remove('ring-2', 'ring-accentBlue');
+        });
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('ring-2', 'ring-accentBlue');
+          const targetId = el.dataset.sortId;
+          if (!dragId || dragId === targetId) return;
+          const arr = [...getArray()];
+          const fromIdx = arr.findIndex(x => x.id === dragId);
+          const toIdx = arr.findIndex(x => x.id === targetId);
+          if (fromIdx === -1 || toIdx === -1) return;
+          const [moved] = arr.splice(fromIdx, 1);
+          arr.splice(toIdx, 0, moved);
+          setArray(arr);
+          saveData(storageKey, arr);
+          rerender();
+        });
+      });
+    };
+
     const renderTodos = () => {
       const catSel = document.getElementById('todo-cat');
       if (catSel) catSel.innerHTML = getCats('todo').map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       const listEl = document.getElementById('todo-list');
       if (!listEl) return;
-      listEl.innerHTML = todos.map(t => `
-        <div onclick="openTodoDetail('${t.id}')" class="bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start gap-3 cursor-pointer">
-          <button type="button" onclick="event.stopPropagation(); toggleTodo('${t.id}')" class="mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center text-xs shrink-0 ${t.done ? 'bg-terracotta border-terracotta text-white' : 'border-borderSubtle text-transparent'}">✓</button>
+      // 描き直す前の位置と色を覚えておく（移動アニメーション用）
+      const before = new Map([...listEl.querySelectorAll('[data-sort-id]')].map(el => {
+        const r = el.getBoundingClientRect();
+        return [el.dataset.sortId, { top: r.top - listEl.getBoundingClientRect().top, height: r.height, bg: getComputedStyle(el).backgroundColor }];
+      }));
+      // 完了したタスクは下にまとめる
+      listEl.innerHTML = [...todos].sort((a, b) => !!a.done - !!b.done).map(t => `
+        <div data-sort-id="${t.id}" onclick="openTodoDetail('${t.id}')" class="bg-card ${t.done ? 'todo-done' : ''} border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start gap-3 cursor-pointer">
+          <button type="button" onclick="event.stopPropagation(); toggleTodo('${t.id}')" role="checkbox" aria-checked="${!!t.done}" aria-label="完了にする" class="w-6 h-6 rounded-md border-2 flex items-center justify-center text-sm font-bold shrink-0 ${t.done ? 'bg-terracotta border-terracotta text-white' : 'bg-cream border-inkMuted text-transparent'}">✓</button>
           <div class="flex-1 min-w-0 space-y-1">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta">${escapeHtml(t.cat || '日常')}</span>
@@ -1441,6 +1585,21 @@
           </div>
         </div>
       `).join('') || `<div class="text-center text-xs text-inkMuted py-8">タスクはまだありません</div>`;
+      enableDragSort(listEl, () => todos, (a) => { todos = a; }, KEYS.todos, renderTodos);
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const listTop = listEl.getBoundingClientRect().top;
+        listEl.querySelectorAll('[data-sort-id]').forEach(el => {
+          const old = before.get(el.dataset.sortId);
+          if (!old || !old.height) return;
+          const dy = old.top - (el.getBoundingClientRect().top - listTop);
+          const bg = getComputedStyle(el).backgroundColor;
+          if (old.bg !== bg) el.animate([{ backgroundColor: old.bg }, { backgroundColor: bg }], { duration: 300 });
+          if (Math.abs(dy) < 1) return;
+          el.style.position = 'relative';
+          if (dy < 0) el.style.zIndex = 1; // 下へ移動するカードを手前に
+          el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 500, delay: 250, easing: 'ease-in-out', fill: 'backwards' });
+        });
+      }
       if (todoView === 'cal') renderTodoCalendar();
     };
 
@@ -1467,7 +1626,10 @@
     };
 
     window.toggleTodo = (id) => {
-      todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      const target = todos.find(t => t.id === id);
+      if (!target) return;
+      // 切り替えたタスクは列の最後へ（完了なら一番下、戻すと未完了の一番下）
+      todos = [...todos.filter(t => t.id !== id), { ...target, done: !target.done }];
       saveData(KEYS.todos, todos);
       renderTodos();
       if (activeTodoDetailId === id) openTodoDetail(id);
@@ -1485,6 +1647,22 @@
     };
     document.getElementById('td-close').addEventListener('click', () => { activeTodoDetailId = null; document.getElementById('todo-detail-modal').classList.add('hidden'); });
     document.getElementById('td-toggle').addEventListener('click', () => { if (activeTodoDetailId) toggleTodo(activeTodoDetailId); });
+    document.getElementById('td-edit').addEventListener('click', () => {
+      if (!activeTodoDetailId) return;
+      const t = todos.find(x => x.id === activeTodoDetailId);
+      if (!t) return;
+      document.getElementById('todo-id').value = t.id;
+      document.getElementById('todo-title').value = t.title || '';
+      document.getElementById('todo-cat').value = t.cat || '日常';
+      document.getElementById('todo-date').value = t.date || '';
+      document.getElementById('todo-note').value = t.note || '';
+      document.getElementById('todo-form-heading').textContent = 'タスクを編集';
+      document.getElementById('todo-detail-modal').classList.add('hidden');
+      const form = document.getElementById('todo-form');
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('todo-title').focus();
+    });
     document.getElementById('td-delete').addEventListener('click', () => {
       if (!activeTodoDetailId) return;
       const targetId = activeTodoDetailId;
@@ -1513,22 +1691,32 @@
     });
     document.getElementById('cal-prev').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderTodoCalendar(); });
     document.getElementById('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderTodoCalendar(); });
-    document.getElementById('todo-form-close').addEventListener('click', () => document.getElementById('todo-form').classList.add('hidden'));
+    document.getElementById('todo-form-close').addEventListener('click', () => {
+      document.getElementById('todo-form').reset();
+      document.getElementById('todo-id').value = '';
+      document.getElementById('todo-form-heading').textContent = 'タスクを追加';
+      document.getElementById('todo-form').classList.add('hidden');
+    });
     document.getElementById('todo-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      todos.unshift({
-        id: 't-' + Date.now(),
-        title: document.getElementById('todo-title').value.trim(),
-        cat: document.getElementById('todo-cat').value,
-        date: document.getElementById('todo-date').value,
-        note: document.getElementById('todo-note').value.trim(),
-        done: false,
-      });
+      const editId = document.getElementById('todo-id').value;
+      const title = document.getElementById('todo-title').value.trim();
+      const cat = document.getElementById('todo-cat').value;
+      const date = document.getElementById('todo-date').value;
+      const note = document.getElementById('todo-note').value.trim();
+      if (editId) {
+        todos = todos.map(t => t.id === editId ? { ...t, title, cat, date, note } : t);
+        showToast('タスクを更新しました');
+      } else {
+        todos.unshift({ id: 't-' + Date.now(), title, cat, date, note, done: false });
+        showToast('タスクを追加しました');
+      }
       saveData(KEYS.todos, todos);
       e.target.reset();
+      document.getElementById('todo-id').value = '';
+      document.getElementById('todo-form-heading').textContent = 'タスクを追加';
       e.target.classList.add('hidden');
       renderTodos();
-      showToast('タスクを追加しました');
     });
 
     // 2. Unwind (振り返り) タブ
@@ -1659,22 +1847,102 @@
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta">${escapeHtml(t.cat)}</span>
             <p class="text-sm text-ink">${escapeHtml(t.text)}</p>
           </div>
-          <button type="button" onclick="deleteThanks('${t.id}')" class="text-xs text-inkMuted shrink-0">削除</button>
+          <div class="flex gap-2 shrink-0 text-xs">
+            <button type="button" onclick="editThanks('${t.id}')" class="text-accentBlue font-bold">編集</button>
+            <button type="button" onclick="deleteThanks('${t.id}')" class="text-inkMuted">削除</button>
+          </div>
         </div>
       `).join('') || `<div class="text-center text-xs text-inkMuted py-8">まだ記録がありません</div>`;
     };
     window.setThanksFilter = (c) => { thanksFilter = c; renderThanks(); };
+    window.editThanks = (id) => {
+      const t = thanks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('thanks-id').value = t.id;
+      document.getElementById('thanks-text').value = t.text || '';
+      document.getElementById('thanks-cat').value = t.cat || getCats('thanks')[0] || '日常';
+      const form = document.getElementById('thanks-form');
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('thanks-text').focus();
+    };
     window.deleteThanks = (id) => { thanks = thanks.filter(x => x.id !== id); saveData(KEYS.thanks, thanks); renderThanks(); };
-    document.getElementById('thanks-form-close').addEventListener('click', () => document.getElementById('thanks-form').classList.add('hidden'));
+    document.getElementById('thanks-form-close').addEventListener('click', () => {
+      document.getElementById('thanks-form').reset();
+      document.getElementById('thanks-id').value = '';
+      document.getElementById('thanks-form').classList.add('hidden');
+    });
     document.getElementById('thanks-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      thanks.unshift({ id: 'th-' + Date.now(), text: document.getElementById('thanks-text').value.trim(), cat: document.getElementById('thanks-cat').value });
+      const editId = document.getElementById('thanks-id').value;
+      const text = document.getElementById('thanks-text').value.trim();
+      const cat = document.getElementById('thanks-cat').value;
+      if (editId) {
+        thanks = thanks.map(x => x.id === editId ? { ...x, text, cat } : x);
+      } else {
+        thanks.unshift({ id: 'th-' + Date.now(), text, cat });
+      }
       saveData(KEYS.thanks, thanks);
-      e.target.reset(); e.target.classList.add('hidden');
-      renderThanks(); showToast('保存しました');
+      e.target.reset();
+      document.getElementById('thanks-id').value = '';
+      e.target.classList.add('hidden');
+      renderThanks();
+      showToast(editId ? '更新しました' : '保存しました');
     });
 
     // 4. Watch (映像) タブ
+    const fetchLinkMeta = async (url) => {
+      let title = '';
+      let image = '';
+      try {
+        const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{11})/);
+        if (yt) image = `https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg`;
+      } catch {}
+      try {
+        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
+        if (res.ok) {
+          const json = await res.json();
+          const d = json?.data || {};
+          title = d.title || '';
+          image = image || d.image?.url || d.logo?.url || '';
+        }
+      } catch {}
+      if (!image || !title) {
+        const proxies = [
+          (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+          (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+        ];
+        for (const makeUrl of proxies) {
+          if (image && title) break;
+          try {
+            const res = await fetch(makeUrl(url));
+            if (!res.ok) continue;
+            const text = await res.text();
+            let html = text;
+            try {
+              const parsed = JSON.parse(text);
+              if (parsed?.contents) html = parsed.contents;
+            } catch {}
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            if (!title) {
+              title = doc.querySelector('meta[property="og:title"]')?.content
+                || doc.querySelector('title')?.textContent?.trim()
+                || '';
+            }
+            if (!image) {
+              const ogImg = doc.querySelector('meta[property="og:image"]')?.content
+                || doc.querySelector('meta[name="twitter:image"]')?.content
+                || '';
+              if (ogImg) {
+                try { image = new URL(ogImg, url).href; } catch { image = ogImg; }
+              }
+            }
+          } catch {}
+        }
+      }
+      return { title, image };
+    };
+
     const MOVIE_MEDIAS = ['all', '映画', 'ドラマ', 'アニメ', 'YouTube', 'ドキュメンタリー', 'その他'];
     const MOVIE_GENRES = ['all', 'ドラマ・ヒューマン', 'コメディ', 'ホラー・スリラー', 'SF・ファンタジー', '日常・vlog', 'その他'];
     let movies = loadData(KEYS.movies, []);
@@ -1693,14 +1961,15 @@
       `).join('');
       const items = movies.filter(x => (mvStatus === 'all' || x.status === mvStatus) && (mvMedia === 'all' || x.media === mvMedia) && (mvGenre === 'all' || x.genre === mvGenre));
       document.getElementById('movie-count').textContent = `${items.length} 件`;
-      document.getElementById('movie-list').innerHTML = items.map((x, idx) => `
-        <div class="bg-card border-2 border-[#2356A8] rounded-xl overflow-hidden shadow-[2px_2px_0_rgba(35,86,168,0.14)] flex flex-col">
-          <div class="relative aspect-[3/4] bg-[#EEF1F4] border-b-2 border-[#2356A8] overflow-hidden">
+      const movieListEl = document.getElementById('movie-list');
+      movieListEl.innerHTML = items.map((x, idx) => `
+        <div data-sort-id="${x.id}" class="bg-card rounded-xl overflow-hidden shadow-sm flex flex-col">
+          <div class="relative aspect-[2/3] overflow-hidden">
             ${x.image
               ? `<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.title)}" onerror="this.style.display='none'" class="w-full h-full object-cover">`
               : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center gap-1 bg-[#FDF7E7]"><svg class="w-5 h-5 text-[#2356A8]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg><span class="text-[8px] font-bold text-[#2356A8] tracking-wider">NOW SHOWING</span></div>`
             }
-            <span class="absolute top-1.5 left-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-[#FDE96A] text-[#1E4278] border border-[#2356A8] font-tabular">No.${String(idx + 1).padStart(2, '0')}</span>
+            <span class="absolute top-1.5 left-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-[#FDE96A] text-[#1E4278] font-tabular">No.${String(idx + 1).padStart(2, '0')}</span>
           </div>
           <div class="p-1.5 flex-1 flex flex-col justify-between gap-1.5">
             <div class="space-y-0.5">
@@ -1709,45 +1978,97 @@
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-borderSubtle/70 text-[9px]">
               ${x.url ? `<a href="${escapeHtml(x.url)}" target="_blank" class="text-accentBlue font-bold inline-flex items-center" aria-label="リンクを開く"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>` : `<span class="text-inkMuted/50">—</span>`}
-              <button type="button" onclick="deleteMovie('${x.id}')" class="text-inkMuted hover:text-rose-500 font-bold">削除</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editMovie('${x.id}')" class="text-accentBlue font-bold">編集</button>
+                <button type="button" onclick="deleteMovie('${x.id}')" class="text-inkMuted hover:text-rose-500 font-bold">削除</button>
+              </div>
             </div>
           </div>
         </div>
-      `).join('') || `<div class="col-span-3 text-center text-xs text-inkMuted py-8">上映中の作品はまだありません</div>`;
+      `).join('') || `<div class="col-span-3 text-center text-xs text-inkMuted py-8">作品がありません</div>`;
+      enableDragSort(movieListEl, () => movies, (a) => { movies = a; }, KEYS.movies, renderMovies);
     };
     window.setMvMedia = (m) => { mvMedia = m; renderMovies(); };
     window.setMvGenre = (g) => { mvGenre = g; renderMovies(); };
+    window.editMovie = (id) => {
+      const x = movies.find(item => item.id === id);
+      if (!x) return;
+      document.getElementById('movie-id').value = x.id;
+      document.getElementById('movie-title').value = x.title || '';
+      document.getElementById('movie-url').value = x.url || '';
+      document.getElementById('movie-image').value = x.image || '';
+      document.getElementById('movie-media').value = x.media || '映画';
+      document.getElementById('movie-genre').value = x.genre || 'ドラマ・ヒューマン';
+      document.getElementById('movie-status').value = x.status || 'want';
+      document.getElementById('movie-memo').value = x.memo || '';
+      const wrap = document.getElementById('movie-preview-wrap');
+      const img = document.getElementById('movie-preview-img');
+      if (x.image) {
+        img.src = x.image;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+      const form = document.getElementById('movie-form');
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('movie-title').focus();
+    };
     window.deleteMovie = (id) => { movies = movies.filter(x => x.id !== id); saveData(KEYS.movies, movies); renderMovies(); };
     document.querySelectorAll('.ms-btn').forEach(b => b.addEventListener('click', () => { mvStatus = b.dataset.ms; renderMovies(); }));
     document.getElementById('movie-filter-clear').addEventListener('click', () => { mvMedia = 'all'; mvGenre = 'all'; renderMovies(); });
-    document.getElementById('movie-form-close').addEventListener('click', () => document.getElementById('movie-form').classList.add('hidden'));
+    document.getElementById('movie-form-close').addEventListener('click', () => {
+      document.getElementById('movie-form').reset();
+      document.getElementById('movie-id').value = '';
+      document.getElementById('movie-image').value = '';
+      document.getElementById('movie-preview-wrap').classList.add('hidden');
+      document.getElementById('movie-form').classList.add('hidden');
+    });
+    document.getElementById('movie-image').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      const wrap = document.getElementById('movie-preview-wrap');
+      const img = document.getElementById('movie-preview-img');
+      if (val) {
+        img.src = val;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    });
     document.getElementById('movie-fetch-btn').addEventListener('click', async () => {
       const url = document.getElementById('movie-url').value.trim();
       if (!url) return showToast('URLを入力してください');
       const btn = document.getElementById('movie-fetch-btn');
       btn.textContent = '...';
       try {
-        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
-        const json = await res.json();
-        const data = json?.data || {};
-        if (data.title && !document.getElementById('movie-title').value.trim()) document.getElementById('movie-title').value = data.title;
-        const imgUrl = data.image?.url || data.logo?.url || '';
-        if (imgUrl) {
-          document.getElementById('movie-image').value = imgUrl;
-          document.getElementById('movie-preview-img').src = imgUrl;
-          document.getElementById('movie-preview-wrap').classList.remove('hidden');
+        const data = await fetchLinkMeta(url);
+        if (data.title && !document.getElementById('movie-title').value.trim()) {
+          document.getElementById('movie-title').value = data.title;
         }
-        showToast('情報を取得しました');
+        if (data.image) {
+          document.getElementById('movie-image').value = data.image;
+          document.getElementById('movie-preview-img').src = data.image;
+          document.getElementById('movie-preview-wrap').classList.remove('hidden');
+          showToast('情報を取得しました');
+        } else if (data.title) {
+          showToast('画像が見つかりませんでした（タイトルのみ取得）');
+        } else {
+          showToast('取得できませんでした');
+        }
       } catch {
         showToast('取得できませんでした');
       } finally {
         btn.textContent = '取得';
       }
     });
+    document.getElementById('movie-url').addEventListener('change', () => {
+      if (document.getElementById('movie-url').value.trim().startsWith('http')) document.getElementById('movie-fetch-btn').click();
+    });
     document.getElementById('movie-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      movies.unshift({
-        id: 'mv-' + Date.now(),
+      const editId = document.getElementById('movie-id').value;
+      const obj = {
+        id: editId || 'mv-' + Date.now(),
         title: document.getElementById('movie-title').value.trim(),
         url: document.getElementById('movie-url').value.trim(),
         image: document.getElementById('movie-image').value.trim(),
@@ -1755,13 +2076,20 @@
         genre: document.getElementById('movie-genre').value,
         status: document.getElementById('movie-status').value,
         memo: document.getElementById('movie-memo').value.trim(),
-      });
+      };
+      if (editId) {
+        movies = movies.map(x => x.id === editId ? obj : x);
+      } else {
+        movies.unshift(obj);
+      }
       saveData(KEYS.movies, movies);
       e.target.reset();
+      document.getElementById('movie-id').value = '';
       document.getElementById('movie-image').value = '';
       document.getElementById('movie-preview-wrap').classList.add('hidden');
       e.target.classList.add('hidden');
-      renderMovies(); showToast('追加しました');
+      renderMovies();
+      showToast(editId ? '更新しました' : '追加しました');
     });
 
     // 5. Read (本) タブ
@@ -1783,61 +2111,109 @@
       `).join('');
       const items = books.filter(x => (bkStatus === 'all' || x.status === bkStatus) && (bkType === 'all' || x.type === bkType) && (bkGenre === 'all' || x.genre === bkGenre));
       document.getElementById('book-count').textContent = `${items.length} 冊`;
-      document.getElementById('book-list').innerHTML = items.map((x, idx) => `
-        <div class="bg-card border-2 border-[#2356A8] rounded-xl overflow-hidden shadow-[2px_2px_0_rgba(35,86,168,0.14)] flex flex-col">
-          <div class="relative aspect-[3/4] bg-[#EEF1F4] border-b-2 border-[#2356A8] overflow-hidden">
+      const bookListEl = document.getElementById('book-list');
+      bookListEl.innerHTML = items.map((x, idx) => `
+        <div data-sort-id="${x.id}" class="bg-card rounded-xl overflow-hidden shadow-sm flex flex-col">
+          <div class="relative aspect-[2/3] overflow-hidden">
             ${x.image
               ? `<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.title)}" onerror="this.style.display='none'" class="w-full h-full object-cover">`
-              : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center gap-1 bg-[#FDF7E7]"><svg class="w-5 h-5 text-[#2356A8]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg><span class="text-[8px] font-bold text-[#2356A8] tracking-wider">NO COVER</span></div>`
+              : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center gap-1 bg-[#FDF7E7]"><svg class="w-5 h-5 text-[#2356A8]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg><span class="text-[8px] font-bold text-[#2356A8] tracking-wider">BOOK</span></div>`
             }
-            <span class="absolute top-1.5 left-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-[#FDE96A] text-[#1E4278] border border-[#2356A8] font-tabular">No.${String(idx + 1).padStart(2, '0')}</span>
+            <span class="absolute top-1.5 left-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-[#FDE96A] text-[#1E4278] font-tabular">No.${String(idx + 1).padStart(2, '0')}</span>
           </div>
           <div class="p-1.5 flex-1 flex flex-col justify-between gap-1.5">
             <div class="space-y-0.5">
               <div class="text-[10px] font-bold text-ink leading-tight line-clamp-2">${escapeHtml(x.title)}</div>
-              ${x.author ? `<div class="text-[8px] text-inkMuted truncate">${escapeHtml(x.author)}</div>` : `<div class="text-[8px] font-bold text-[#1E4278]/75 truncate">${escapeHtml(x.type)}</div>`}
+              <div class="text-[8px] font-bold text-[#1E4278]/75 truncate">${escapeHtml(x.type)}</div>
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-borderSubtle/70 text-[9px]">
               ${x.url ? `<a href="${escapeHtml(x.url)}" target="_blank" class="text-accentBlue font-bold inline-flex items-center" aria-label="リンクを開く"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>` : `<span class="text-inkMuted/50">—</span>`}
-              <button type="button" onclick="deleteBook('${x.id}')" class="text-inkMuted hover:text-rose-500 font-bold">削除</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editBook('${x.id}')" class="text-accentBlue font-bold">編集</button>
+                <button type="button" onclick="deleteBook('${x.id}')" class="text-inkMuted hover:text-rose-500 font-bold">削除</button>
+              </div>
             </div>
           </div>
         </div>
       `).join('') || `<div class="col-span-3 text-center text-xs text-inkMuted py-8">本がありません</div>`;
+      enableDragSort(bookListEl, () => books, (a) => { books = a; }, KEYS.books, renderBooks);
     };
     window.setBkType = (t) => { bkType = t; renderBooks(); };
     window.setBkGenre = (g) => { bkGenre = g; renderBooks(); };
+    window.editBook = (id) => {
+      const x = books.find(item => item.id === id);
+      if (!x) return;
+      document.getElementById('book-id').value = x.id;
+      document.getElementById('book-title').value = x.title || '';
+      document.getElementById('book-author').value = x.author || '';
+      document.getElementById('book-url').value = x.url || '';
+      document.getElementById('book-image').value = x.image || '';
+      document.getElementById('book-type').value = x.type || '小説';
+      document.getElementById('book-genre').value = x.genre || '心理・自己啓発';
+      document.getElementById('book-status').value = x.status || 'want';
+      document.getElementById('book-memo').value = x.memo || '';
+      const wrap = document.getElementById('book-preview-wrap');
+      const img = document.getElementById('book-preview-img');
+      if (x.image) {
+        img.src = x.image;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+      const form = document.getElementById('book-form');
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('book-title').focus();
+    };
     window.deleteBook = (id) => { books = books.filter(x => x.id !== id); saveData(KEYS.books, books); renderBooks(); };
     document.querySelectorAll('.bs-btn').forEach(b => b.addEventListener('click', () => { bkStatus = b.dataset.bs; renderBooks(); }));
     document.getElementById('book-filter-clear').addEventListener('click', () => { bkType = 'all'; bkGenre = 'all'; renderBooks(); });
-    document.getElementById('book-form-close').addEventListener('click', () => document.getElementById('book-form').classList.add('hidden'));
+    document.getElementById('book-form-close').addEventListener('click', () => {
+      document.getElementById('book-form').reset();
+      document.getElementById('book-id').value = '';
+      document.getElementById('book-image').value = '';
+      document.getElementById('book-preview-wrap').classList.add('hidden');
+      document.getElementById('book-form').classList.add('hidden');
+    });
+    document.getElementById('book-image').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val) document.getElementById('book-preview-img').src = val;
+      document.getElementById('book-preview-wrap').classList.toggle('hidden', !val);
+    });
     document.getElementById('book-fetch-btn').addEventListener('click', async () => {
       const url = document.getElementById('book-url').value.trim();
       if (!url) return showToast('URLを入力してください');
       const btn = document.getElementById('book-fetch-btn');
       btn.textContent = '...';
       try {
-        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
-        const json = await res.json();
-        const data = json?.data || {};
-        if (data.title && !document.getElementById('book-title').value.trim()) document.getElementById('book-title').value = data.title;
-        const imgUrl = data.image?.url || data.logo?.url || '';
-        if (imgUrl) {
-          document.getElementById('book-image').value = imgUrl;
-          document.getElementById('book-preview-img').src = imgUrl;
-          document.getElementById('book-preview-wrap').classList.remove('hidden');
+        const data = await fetchLinkMeta(url);
+        if (data.title && !document.getElementById('book-title').value.trim()) {
+          document.getElementById('book-title').value = data.title;
         }
-        showToast('情報を取得しました');
+        if (data.image) {
+          document.getElementById('book-image').value = data.image;
+          document.getElementById('book-preview-img').src = data.image;
+          document.getElementById('book-preview-wrap').classList.remove('hidden');
+          showToast('情報を取得しました');
+        } else if (data.title) {
+          showToast('画像が見つかりませんでした（タイトルのみ取得）');
+        } else {
+          showToast('取得できませんでした');
+        }
       } catch {
         showToast('取得できませんでした');
       } finally {
         btn.textContent = '取得';
       }
     });
+    document.getElementById('book-url').addEventListener('change', () => {
+      if (document.getElementById('book-url').value.trim().startsWith('http')) document.getElementById('book-fetch-btn').click();
+    });
     document.getElementById('book-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      books.unshift({
-        id: 'bk-' + Date.now(),
+      const editId = document.getElementById('book-id').value;
+      const obj = {
+        id: editId || 'bk-' + Date.now(),
         title: document.getElementById('book-title').value.trim(),
         author: document.getElementById('book-author').value.trim(),
         url: document.getElementById('book-url').value.trim(),
@@ -1846,13 +2222,20 @@
         genre: document.getElementById('book-genre').value,
         status: document.getElementById('book-status').value,
         memo: document.getElementById('book-memo').value.trim(),
-      });
+      };
+      if (editId) {
+        books = books.map(x => x.id === editId ? obj : x);
+      } else {
+        books.unshift(obj);
+      }
       saveData(KEYS.books, books);
       e.target.reset();
+      document.getElementById('book-id').value = '';
       document.getElementById('book-image').value = '';
       document.getElementById('book-preview-wrap').classList.add('hidden');
       e.target.classList.add('hidden');
-      renderBooks(); showToast('追加しました');
+      renderBooks();
+      showToast(editId ? '更新しました' : '追加しました');
     });
 
     // 6. Spots (場所) タブ
@@ -1994,28 +2377,54 @@
             <div class="text-xs text-ink">${escapeHtml(t.meaning)}</div>
             ${t.example ? `<div class="text-[11px] text-inkMuted">${escapeHtml(t.example)}</div>` : ''}
           </div>
-          <button type="button" onclick="deleteTil('${t.id}')" class="text-xs text-inkMuted shrink-0">削除</button>
+          <div class="flex gap-2 shrink-0 text-xs">
+            <button type="button" onclick="editTil('${t.id}')" class="text-accentBlue font-bold">編集</button>
+            <button type="button" onclick="deleteTil('${t.id}')" class="text-inkMuted">削除</button>
+          </div>
         </div>
       `).join('') || `<div class="text-center text-xs text-inkMuted py-8">まだ記録がありません</div>`;
+    };
+    window.editTil = (id) => {
+      const t = tils.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('til-id').value = t.id;
+      document.getElementById('til-cat').value = t.cat || '英語';
+      document.getElementById('til-word').value = t.word || '';
+      document.getElementById('til-meaning').value = t.meaning || '';
+      document.getElementById('til-example').value = t.example || '';
+      const form = document.getElementById('til-form');
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('til-word').focus();
     };
     window.deleteTil = (id) => { tils = tils.filter(x => x.id !== id); saveData(KEYS.tils, tils); renderTils(); };
     document.querySelectorAll('.tc-btn').forEach(b => b.addEventListener('click', () => { tilFilter = b.dataset.tc; renderTils(); }));
     document.getElementById('til-search').addEventListener('input', renderTils);
-    document.getElementById('til-form-close').addEventListener('click', () => document.getElementById('til-form').classList.add('hidden'));
+    document.getElementById('til-form-close').addEventListener('click', () => {
+      document.getElementById('til-form').reset();
+      document.getElementById('til-id').value = '';
+      document.getElementById('til-form').classList.add('hidden');
+    });
     document.getElementById('til-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      tils.unshift({
-        id: 'til-' + Date.now(),
-        cat: document.getElementById('til-cat').value,
-        word: document.getElementById('til-word').value.trim(),
-        meaning: document.getElementById('til-meaning').value.trim(),
-        example: document.getElementById('til-example').value.trim(),
-      });
+      const editId = document.getElementById('til-id').value;
+      const cat = document.getElementById('til-cat').value;
+      const word = document.getElementById('til-word').value.trim();
+      const meaning = document.getElementById('til-meaning').value.trim();
+      const example = document.getElementById('til-example').value.trim();
+      if (editId) {
+        tils = tils.map(x => x.id === editId ? { ...x, cat, word, meaning, example } : x);
+      } else {
+        tils.unshift({ id: 'til-' + Date.now(), cat, word, meaning, example });
+      }
       saveData(KEYS.tils, tils);
       tilFilter = 'all';
       document.getElementById('til-search').value = '';
-      e.target.reset(); e.target.classList.add('hidden');
-      renderTils(); showToast('保存しました');
+      e.target.reset();
+      document.getElementById('til-id').value = '';
+      e.target.classList.add('hidden');
+      renderTils();
+      showToast(editId ? '更新しました' : '保存しました');
     });
 
     // 8. Wish タブ
@@ -2033,13 +2442,13 @@
         b.className = `wp-btn px-3 py-1 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-terracotta text-white' : 'bg-card text-inkMuted'}`;
       });
       const items = wishes
-        .filter(w => wishPriorityFilter === 'all' || w.priority === wishPriorityFilter)
-        .sort((a, b) => (WISH_PRIO_META[a.priority]?.order ?? 9) - (WISH_PRIO_META[b.priority]?.order ?? 9));
+        .filter(w => wishPriorityFilter === 'all' || w.priority === wishPriorityFilter);
       document.getElementById('wish-count').textContent = `${items.length} 件`;
-      document.getElementById('wish-list').innerHTML = items.map(w => {
+      const wishListEl = document.getElementById('wish-list');
+      wishListEl.innerHTML = items.map(w => {
         const pm = WISH_PRIO_META[w.priority] || WISH_PRIO_META.mid;
         return `
-          <div class="bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start gap-3">
+          <div data-sort-id="${w.id}" class="bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start gap-3">
             ${w.image ? `<img src="${escapeHtml(w.image)}" alt="" onerror="this.style.display='none'" class="w-16 h-16 rounded-xl object-cover bg-cream border border-borderSubtle shrink-0">` : `<div class="w-16 h-16 rounded-xl bg-cream border border-borderSubtle flex items-center justify-center text-inkMuted text-xs shrink-0">NO IMG</div>`}
             <div class="flex-1 min-w-0 space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -2050,55 +2459,106 @@
               ${w.memo ? `<div class="text-xs text-inkMuted">${escapeHtml(w.memo)}</div>` : ''}
               ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" class="text-[11px] text-accentBlue underline inline-block">リンクを開く</a>` : ''}
             </div>
-            <button type="button" onclick="deleteWish('${w.id}')" class="text-xs text-inkMuted shrink-0">削除</button>
+            <div class="flex flex-col gap-1.5 shrink-0 text-xs items-end">
+              <button type="button" onclick="editWish('${w.id}')" class="text-accentBlue font-bold">編集</button>
+              <button type="button" onclick="deleteWish('${w.id}')" class="text-inkMuted">削除</button>
+            </div>
           </div>
         `;
       }).join('') || `<div class="text-center text-xs text-inkMuted py-8">ほしい物はまだありません</div>`;
+      enableDragSort(wishListEl, () => wishes, (a) => { wishes = a; }, KEYS.wishes, renderWishes);
+    };
+    window.editWish = (id) => {
+      const w = wishes.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('wish-id').value = w.id;
+      document.getElementById('wish-title').value = w.title || '';
+      document.getElementById('wish-url').value = w.url || '';
+      document.getElementById('wish-image').value = w.image || '';
+      document.getElementById('wish-priority').value = w.priority || 'mid';
+      document.getElementById('wish-price').value = w.price || '';
+      document.getElementById('wish-memo').value = w.memo || '';
+      const wrap = document.getElementById('wish-preview-wrap');
+      const img = document.getElementById('wish-preview-img');
+      if (w.image) {
+        img.src = w.image;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+      const form = document.getElementById('wish-form');
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('wish-title').focus();
     };
     window.deleteWish = (id) => { wishes = wishes.filter(x => x.id !== id); saveData(KEYS.wishes, wishes); renderWishes(); };
     document.querySelectorAll('.wp-btn').forEach(b => b.addEventListener('click', () => { wishPriorityFilter = b.dataset.wp; renderWishes(); }));
-    document.getElementById('wish-form-close').addEventListener('click', () => document.getElementById('wish-form').classList.add('hidden'));
+    document.getElementById('wish-form-close').addEventListener('click', () => {
+      document.getElementById('wish-form').reset();
+      document.getElementById('wish-id').value = '';
+      document.getElementById('wish-image').value = '';
+      document.getElementById('wish-preview-wrap').classList.add('hidden');
+      document.getElementById('wish-form').classList.add('hidden');
+    });
+    document.getElementById('wish-image').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val) document.getElementById('wish-preview-img').src = val;
+      document.getElementById('wish-preview-wrap').classList.toggle('hidden', !val);
+    });
     document.getElementById('wish-fetch-btn').addEventListener('click', async () => {
       const url = document.getElementById('wish-url').value.trim();
       if (!url) return showToast('URLを入力してください');
       const btn = document.getElementById('wish-fetch-btn');
       btn.textContent = '...';
       try {
-        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
-        const json = await res.json();
-        const data = json?.data || {};
-        if (data.title && !document.getElementById('wish-title').value.trim()) document.getElementById('wish-title').value = data.title;
-        const imgUrl = data.image?.url || data.logo?.url || '';
-        if (imgUrl) {
-          document.getElementById('wish-image').value = imgUrl;
-          document.getElementById('wish-preview-img').src = imgUrl;
-          document.getElementById('wish-preview-wrap').classList.remove('hidden');
+        const data = await fetchLinkMeta(url);
+        if (data.title && !document.getElementById('wish-title').value.trim()) {
+          document.getElementById('wish-title').value = data.title;
         }
-        showToast('情報を取得しました');
+        if (data.image) {
+          document.getElementById('wish-image').value = data.image;
+          document.getElementById('wish-preview-img').src = data.image;
+          document.getElementById('wish-preview-wrap').classList.remove('hidden');
+          showToast('情報を取得しました');
+        } else if (data.title) {
+          showToast('画像が見つかりませんでした（タイトルのみ取得）');
+        } else {
+          showToast('取得できませんでした');
+        }
       } catch {
         showToast('取得できませんでした');
       } finally {
         btn.textContent = '取得';
       }
     });
+    document.getElementById('wish-url').addEventListener('change', () => {
+      if (document.getElementById('wish-url').value.trim().startsWith('http')) document.getElementById('wish-fetch-btn').click();
+    });
     document.getElementById('wish-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      wishes.unshift({
-        id: 'ws-' + Date.now(),
+      const editId = document.getElementById('wish-id').value;
+      const obj = {
+        id: editId || 'ws-' + Date.now(),
         title: document.getElementById('wish-title').value.trim(),
         url: document.getElementById('wish-url').value.trim(),
         image: document.getElementById('wish-image').value.trim(),
         priority: document.getElementById('wish-priority').value,
         price: Number(document.getElementById('wish-price').value) || 0,
         memo: document.getElementById('wish-memo').value.trim(),
-      });
+      };
+      if (editId) {
+        wishes = wishes.map(x => x.id === editId ? obj : x);
+      } else {
+        wishes.unshift(obj);
+      }
       saveData(KEYS.wishes, wishes);
       e.target.reset();
+      document.getElementById('wish-id').value = '';
       document.getElementById('wish-image').value = '';
       document.getElementById('wish-preview-wrap').classList.add('hidden');
       e.target.classList.add('hidden');
       renderWishes();
-      showToast('ほしい物を追加しました');
+      showToast(editId ? '更新しました' : 'ほしい物を追加しました');
     });
 
     // 9. Money (家計簿) タブ
@@ -2291,9 +2751,355 @@
     renderWishes();
     renderMoney();
 
+    // ===== ちいさな雪と雪だるま =====
+    (() => {
+      const cv = document.getElementById('mini-snow');
+      const g = cv.getContext('2d');
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const STEP = 4;
+      let w = 0, h = 0, pile = [], flakes = [], puffs = [], hop = 0, last = 0;
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const newFlake = (y) => ({ x: rand(0, w), y: y ?? rand(-20, 0), r: rand(.6, 2), v: rand(9, 24), p: rand(0, 6) });
+      const resize = () => {
+        w = cv.clientWidth; h = cv.clientHeight;
+        const k = window.devicePixelRatio || 1;
+        cv.width = w * k; cv.height = h * k; g.setTransform(k, 0, 0, k, 0, 0);
+        pile = Array.from({ length: Math.ceil(w / STEP) + 1 }, () => rand(7, 9));
+        flakes = Array.from({ length: 90 }, () => newFlake(rand(0, h)));
+      };
+      const snowmanPos = () => {
+        const x = w - 54;
+        return { x, y: h - 1 - (pile[Math.round(x / STEP)] || 0) };
+      };
+      const ball = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.stroke(); };
+      const dot = (x, y, r, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+      // [時刻, 空の上, 空の下, 地面の雪, 文字色, 街灯の明るさ]
+      const SKY = [
+        [0,    '#0B1538', '#22366F', '#AAB8E0', '#F4F6FF', 1],
+        [5,    '#141F4C', '#4A4A86', '#B3BCE2', '#F4F6FF', 1],
+        [6.4,  '#6E6AAE', '#FFB48F', '#F6D9D4', '#1C2452', .55],
+        [8,    '#A9D4F5', '#FFF1DC', '#FFFFFF', '#1C355E', 0],
+        [12,   '#7FB6EC', '#D9EEFF', '#FFFFFF', '#14325E', 0],
+        [15,   '#8CB4E4', '#F3E6CF', '#FFFDF8', '#1C355E', 0],
+        [16.4, '#6C6FB0', '#FF9F6B', '#F3CFC4', '#FFFFFF', .5],
+        [18,   '#0B1538', '#22366F', '#AAB8E0', '#F4F6FF', 1],
+        [24,   '#0B1538', '#22366F', '#AAB8E0', '#F4F6FF', 1],
+      ];
+      const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+      let sky = null, skyMinute = -1;
+      const updateSky = () => {
+        const now = new Date(), minute = now.getHours() * 60 + now.getMinutes();
+        if (minute === skyMinute) return;
+        skyMinute = minute;
+        const hour = minute / 60, i = SKY.findIndex((k, n) => hour >= k[0] && hour < SKY[n + 1][0]);
+        const A = SKY[i], B = SKY[i + 1], t = (hour - A[0]) / (B[0] - A[0]);
+        sky = { ground: mixHex(A[3], B[3], t), lamp: A[5] + (B[5] - A[5]) * t };
+        const top = mixHex(A[1], B[1], t), bottom = mixHex(A[2], B[2], t), text = (t < .5 ? A : B)[4];
+        const card = document.getElementById('home-hero-card');
+        card.style.setProperty('background', `linear-gradient(180deg, ${top} 0%, ${bottom} 100%)`, 'important');
+        card.style.setProperty('border-color', top, 'important');
+        card.style.setProperty('--sky-text', text);
+        card.style.setProperty('--sky-chip', text.toUpperCase() > '#C' ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.55)');
+      };
+      updateSky();
+      // 季節（3〜5月:春、6〜8月:夏、9〜11月:秋、12〜2月:冬）
+      const SEASONS = {
+        spring: { colors: ['#FFB7CB', '#FFD0DC', '#F79BB6'], ground: ['#F6B3C8', .6] },
+        summer: { colors: ['#6FBF6A', '#9AD37C', '#4E9E62'], ground: ['#5E9E5A', .75] },
+        autumn: { colors: ['#E4572E', '#F29E38', '#C23B2A'], ground: ['#C7773C', .7] },
+        winter: null,
+      };
+      const seasonNow = () => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][new Date().getMonth()];
+      // 花びら・葉っぱを1枚描く
+      const petal = (c, x, y, r, rot, season, color) => {
+        c.save(); c.translate(x, y); c.rotate(rot); c.scale(r / 2, r / 2); c.fillStyle = color;
+        c.fill(new Path2D(season === 'spring' ? 'M0 4 C-4 2 -4 -3 -1.5 -4 L0 -2.5 L1.5 -4 C4 -3 4 2 0 4Z'
+          : season === 'autumn' ? 'M0 -5 L1.4 -2 L4.5 -3 L3 0 L5 1.5 L1.5 2 L.4 5 L-.4 5 L-1.5 2 L-5 1.5 L-3 0 L-4.5 -3 L-1.4 -2Z'
+          : 'M0 -5 C4 -2 3.5 3 0 5 C-3.5 3 -4 -2 0 -5Z'));
+        c.restore();
+      };
+      const lampPos = () => ({ x: w - 30, y: h * .27 });
+      const glow = (x, y, r, a) => {
+        const grad = g.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, `rgba(255,170,60,${a})`);
+        grad.addColorStop(1, 'rgba(255,150,40,0)');
+        g.fillStyle = grad; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      };
+      // 街灯に近い雪ほどオレンジに光る
+      const flakeColor = (f) => {
+        const l = lampPos();
+        const near = Math.max(0, 1 - Math.hypot(f.x - l.x, f.y - l.y - 30) / 130) * sky.lamp;
+        const mix = (a, b) => Math.round(a + (b - a) * near);
+        const day = 1 - sky.lamp;
+        return `rgba(${mix(190 + 65 * day, 255)},${mix(208 + 47 * day, 190)},${mix(255, 95)},${(.55 + near * .45).toFixed(2)})`;
+      };
+      // 手描き風：ゆがんだ輪郭とクレヨンのかすれ（形は固定なので、ちらつかない）
+      const noise = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+      const blob = (c, cx, cy, rx, ry, color, rot = 0, seed = 1, rough = .07) => {
+        const N = 22, pts = [];
+        for (let i = 0; i < N; i++) {
+          const a = i / N * Math.PI * 2, k = 1 + (noise(seed * 50 + i) - .5) * 2 * rough;
+          const px = Math.cos(a) * rx * k, py = Math.sin(a) * ry * k;
+          pts.push([cx + px * Math.cos(rot) - py * Math.sin(rot), cy + px * Math.sin(rot) + py * Math.cos(rot)]);
+        }
+        c.fillStyle = color; c.beginPath();
+        c.moveTo((pts[N - 1][0] + pts[0][0]) / 2, (pts[N - 1][1] + pts[0][1]) / 2);
+        pts.forEach((q, i) => { const n = pts[(i + 1) % N]; c.quadraticCurveTo(q[0], q[1], (q[0] + n[0]) / 2, (q[1] + n[1]) / 2); });
+        c.fill();
+      };
+      const strokes = (c, width, height, count, colors, seed) => {
+        c.lineCap = 'round';
+        for (let i = 0; i < count; i++) {
+          const x = noise(seed + i) * width, y = noise(seed + i + .37) * height, len = 1 + noise(seed + i + .71) * 3;
+          c.strokeStyle = colors[i % colors.length]; c.lineWidth = .4 + noise(seed + i + .13) * .7;
+          c.beginPath(); c.moveTo(x, y); c.lineTo(x + len * .7, y - len); c.stroke();
+        }
+      };
+      let dogArt = null, dogBlink = null;
+      // おすわりした黒ラブ（100×130の下絵。足元が y=126）
+      const makeDog = (closed) => {
+        const art = document.createElement('canvas'), k = (window.devicePixelRatio || 1) * 2;
+        art.width = 60 * k; art.height = 76 * k;
+        const c = art.getContext('2d');
+        c.scale(k * .55, k * .55); c.translate(4.5, 6);
+        const fill = (d, color) => { c.fillStyle = color; c.fill(new Path2D(d)); };
+        const line = (d, color, lw) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.stroke(new Path2D(d)); };
+        // 後ろ足（腰の丸み）と後ろ足の先
+        fill('M34 74 C18 80 12 100 17 115 C20 123 30 124 40 122 L42 90Z', '#B57B3C');
+        fill('M66 74 C82 80 88 100 83 115 C80 123 70 124 60 122 L58 90Z', '#CB9150');
+        fill('M13 119 C16 113 30 114 33 120 C34 126 16 128 13 123Z', '#D9A561');
+        fill('M87 119 C84 113 70 114 67 120 C66 126 84 128 87 123Z', '#E2B26E');
+        // 首から胸
+        fill('M37 40 C35 52 29 62 29 76 C29 92 34 100 38 104 L62 104 C66 100 71 92 71 76 C71 62 65 52 63 40Z', '#D59C55');
+        fill('M63 46 C66 58 71 64 70 80 C69 90 66 98 63 101 C66 84 62 66 56 54Z', 'rgba(255,214,150,.5)');
+        fill('M38 90 L62 90 L62 121 L38 121Z', '#A9713A');
+        // 前足
+        fill('M35 84 C34 100 36 112 35 119 C31 122 31 127 37 127 L47 127 C51 126 50 122 48 120 C48 108 49 96 49 88Z', '#DCA762');
+        fill('M65 84 C66 100 64 112 65 119 C69 122 69 127 63 127 L53 127 C49 126 50 122 52 120 C52 108 51 96 51 88Z', '#E4B36F');
+        line('M50 90 L50 122', '#94602D', 1.6);
+        line('M39 123v3M43 123v3M57 123v3M61 123v3', '#94602D', 1);
+        fill('M38 54 C36 66 37 76 42 82 L43 77 L47 86 L50 80 L54 87 L57 78 L60 81 C64 74 64 64 62 54Z', '#EDC68A');
+        // 赤い首輪
+        line('M35 56 Q50 71 65 56', '#C7433C', 5);
+        fill('M47.2 66 a2.8 2.8 0 1 0 5.6 0 a2.8 2.8 0 1 0 -5.6 0', '#D9A84E');
+        // 顔全体を90%に（あごの位置を基準に縮小）
+        c.save(); c.translate(50, 54); c.scale(.83, .83); c.translate(-50, -54);
+        // ふっくらした頭とほっぺ
+        fill('M50 6 C37 6 28 12 27 22 C26 27 26 30 25 34 C23 43 29 50 37 50 C41 55 46 57 50 57 C54 57 59 55 63 50 C71 50 77 43 75 34 C74 30 74 27 73 22 C72 12 63 6 50 6Z', '#DDA862');
+        // 耳（ふくらんだ頭の外側に垂れる）
+        fill('M34 11 C25 11 18 20 19 31 C18 39 21 45 25 44 L26 41 L29 43 C32 35 31 23 40 13Z', '#B9793A');
+        fill('M66 11 C75 11 82 20 81 31 C82 39 79 45 75 44 L74 41 L71 43 C68 35 69 23 60 13Z', '#C98B48');
+        blob(c, 43.5, 39, 10.5, 9, '#EBC286', 0, 40, .04); blob(c, 56.5, 39, 10.5, 9, '#EBC286', 0, 41, .04);
+        // 毛並みのタッチ
+        c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-atop';
+        strokes(c, 60, 76, 420, ['rgba(255,232,185,.35)', 'rgba(130,75,25,.22)', 'rgba(255,205,130,.25)'], 11);
+        c.restore();
+        // 目と鼻と、笑った口から出る舌
+        if (closed) line('M37.5 26 Q40.5 28.6 43.5 26 M56.5 26 Q59.5 28.6 62.5 26', '#2A1A10', 1.5);
+        else [40.5, 59.5].forEach((ex, i) => blob(c, ex, 26.3, 2.62, 2.52, '#2A1A10', 0, 20 + i, .06));
+        fill('M38.5 43 C41 53 45 56 50 56 C55 56 59 53 61.5 43 C56 47 44 47 38.5 43Z', '#5A2E1C');
+        fill('M44.5 45.5 C43.5 52 44 61 50 61 C56 61 56.5 52 55.5 45.5Z', '#EF8288');
+        line('M50 48 L50 56', '#C95F69', 1);
+        line('M38 42.5 Q44 47.5 50 44.5 Q56 47.5 62 42.5', '#6B4220', 1.5);
+        line('M50 39 L50 44.5', '#6B4220', 1.2);
+        fill('M43.5 33 C43.5 29 56.5 29 56.5 33 C56.5 36.5 53 40 50 40 C47 40 43.5 36.5 43.5 33Z', '#2A1A14');
+        blob(c, 47.5, 32, 1.8, .9, '#8A7468', -.2, 27, .15);
+        c.restore();
+        return art;
+      };
+      // 街灯（ランタン型）。灯りの強さや高さが変わった時だけ描き直す
+      let lampArt = null, lampKey = '';
+      const makeLamp = (ly, lit) => {
+        const art = document.createElement('canvas'), k = (window.devicePixelRatio || 1) * 2;
+        art.width = 60 * k; art.height = h * k;
+        const c = art.getContext('2d');
+        c.scale(k, k);
+        const fill = (d, color) => { c.fillStyle = color; c.fill(new Path2D(d)); };
+        const line = (d, color, lw) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.stroke(new Path2D(d)); };
+        const dark = '#2B3150', mid = '#414A72', light = '#6A739C';
+        // 道路の街灯：なめらかに曲がる柱と、平たい灯具
+        line(`M50 ${h} V${ly + 16} C50 ${ly + 2} 45 ${ly - 3} 36 ${ly - 3}`, dark, 3);
+        line(`M51 ${h - 3} V${ly + 17}`, light, .8);
+        const glass = mixHex('#8089A8', '#FFCB6B', lit);
+        fill(`M16 ${ly - .5} C17 ${ly + 7} 31 ${ly + 6} 34 ${ly - 1.5}Z`, glass);
+        fill(`M14.5 ${ly} C14 ${ly - 6} 22 ${ly - 9} 29 ${ly - 7} C33 ${ly - 6} 36 ${ly - 5} 39 ${ly - 4.5} L39 ${ly - 1.5} C32 ${ly - 1} 22 ${ly + 1.5} 14.5 ${ly}Z`, dark);
+        line(`M18 ${ly - 4} Q23 ${ly - 7} 29 ${ly - 5.5}`, light, .9);
+        // 手描きのタッチ
+        c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-atop';
+        strokes(c, 60, h, Math.round(h * 2.2), ['rgba(190,200,240,.14)', 'rgba(5,8,25,.2)', 'rgba(255,220,160,.1)'], 71);
+        c.restore();
+        return art;
+      };
+      // ベンチ（茶色の板と、街灯と同じ色の金属）。下絵は80×48
+      let benchArt = null, benchLeft = null;
+      const makeBench = () => {
+        const art = document.createElement('canvas'), k = (window.devicePixelRatio || 1) * 2;
+        art.width = 80 * k; art.height = 48 * k;
+        const c = art.getContext('2d');
+        c.scale(k, k);
+        const fill = (d, color) => { c.fillStyle = color; c.fill(new Path2D(d)); };
+        const line = (d, color, lw) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.stroke(new Path2D(d)); };
+        // 正面のベンチ：板4枚の背もたれ、左右の支柱、座面、2本ずつの脚
+        fill('M11 26 H13 V30 H11Z M67 26 H69 V30 H67Z', '#2B3150');
+        [7.5, 13.5, 66.5, 72.5].forEach(x => line(`M${x} 35 V46`, '#2B3150', 2.2));
+        [12.8, 17.6, 22.4].forEach((y, i) => { const d = (i + 1) * .4; fill(`M${4 + d} ${y} H${76 - d} L${75.6 - d} ${y + 4.1} H${4.4 + d}Z`, '#9A6238'); });
+        line('M12 13.5 V26 M68 13.5 V26', '#2B3150', 1.8);
+        [15.2, 24].forEach(y => [12, 68].forEach(x => fill(`M${x - 1.1} ${y} a1.1 1.1 0 1 0 2.2 0 a1.1 1.1 0 1 0 -2.2 0`, '#6A739C')));
+        fill('M3 29.5 H77 L78 32 V35.5 H2 V32Z', '#A96E40');
+        line('M3.5 30.5 H76.5', '#C78D5B', 1);
+        c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-atop';
+        strokes(c, 80, 48, 170, ['rgba(255,220,170,.18)', 'rgba(40,15,5,.22)', 'rgba(190,200,240,.1)'], 131);
+        c.restore();
+        return art;
+      };
+      // ベンチと街灯に積もる雪（春・夏・秋は花びらや葉っぱ）。amount が減ると小さく薄くなる
+      const settle = (patches, amount, season, look) => {
+        if (amount <= .02) return;
+        g.globalAlpha = Math.min(1, amount * 1.3);
+        patches.forEach(([x, y, rx, ry, seed, rough], i) => {
+          const k = .35 + .65 * amount;
+          if (look) petal(g, x, y, 1.6 + 1.6 * amount, seed + i, season, look.colors[i % 3]);
+          else blob(g, x, y, rx * k, ry * k, '#F4F7FF', 0, seed, rough);
+        });
+        g.globalAlpha = 1;
+      };
+      // 根元にかぶせる雪（季節の地面の色）
+      const drift = (x, width, look) => {
+        const d = new Path2D(`M${x} ${h} L${x} ${h - 7} Q${x + width * .2} ${h - 12} ${x + width * .4} ${h - 9} Q${x + width * .65} ${h - 13} ${x + width * .85} ${h - 9} Q${x + width * .95} ${h - 10} ${x + width} ${h - 7} L${x + width} ${h}Z`);
+        g.fillStyle = look ? mixHex(sky.ground, look.ground[0], look.ground[1]) : sky.ground; g.fill(d);
+        g.save(); g.clip(d); glow(lampPos().x - 10, h, 120, .75 * sky.lamp); g.restore();
+      };
+      const draw = () => {
+        updateSky();
+        g.clearRect(0, 0, w, h);
+        const l = lampPos();
+        glow(l.x, l.y + 30, 130, .34 * sky.lamp);
+        // 積もった雪
+        g.beginPath(); g.moveTo(0, h);
+        pile.forEach((v, i) => g.lineTo(i * STEP, h - v + (noise(i) - .5) * 2.2));
+        g.lineTo(w, h); g.closePath();
+        const season = seasonNow(), look = SEASONS[season];
+        g.fillStyle = look ? mixHex(sky.ground, look.ground[0], look.ground[1]) : sky.ground; g.fill();
+        g.save(); g.clip(); glow(l.x - 10, h, 120, .75 * sky.lamp); g.restore();
+        flakes.forEach((f, i) => look
+          ? (i % 2 === 0) && petal(g, f.x, f.y, f.r * 1.3 + 1.2, f.p + f.y * .045, season, look.colors[i / 2 % 3])
+          : blob(g, f.x, f.y, f.r * 1.15, f.r, flakeColor(f), f.p, f.p * 10, .3));
+        // 街灯
+        const lit = Math.round(sky.lamp * 20) / 20, key = `${h}-${lit}`;
+        if (key !== lampKey) { lampArt = makeLamp(l.y, lit); lampKey = key; }
+        // 2%小さく、根元を少し上げて雪に埋める
+        g.save(); g.translate(w - 10, h - 4); g.scale(.98, .98); g.translate(-(w - 10), -h);
+        g.drawImage(lampArt, w - 60, 0, 60, h);
+        settle([[w - 35, l.y - 7.4, 6, 1.6, 61, .2]], lampSnow, season, look);
+        glow(w - 36, l.y + 3, 30, .6 * sky.lamp);
+        g.restore();
+        drift(w - 23, 23, look);
+        // 左端のベンチ
+        if (!benchArt) benchArt = makeBench();
+        // ベンチの左端を、あいさつの文字の左端にそろえる
+        const hello = document.getElementById('home-greeting'), range = document.createRange();
+        range.selectNodeContents(hello);
+        const benchX = range.getBoundingClientRect().left - cv.getBoundingClientRect().left - 2 * 1.279 - 7;
+        g.drawImage(benchArt, benchX, h - 2 - 48 * 1.279, 80 * 1.279, 48 * 1.279);
+        benchLeft = benchX;
+        settle([[24, 12.8, 12, 1.8, 81, .2], [60, 13, 8, 1.5, 82, .22], [55, 29.6, 11, 1.7, 83, .2]]
+          .map(([x, y, rx, ry, seed, rough]) => [benchX + x * 1.279, h - 2 - (48 - y) * 1.279, rx * 1.279, ry * 1.279, seed, rough]), benchSnow, season, look);
+        drift(benchX - 4, 112, look);
+        puffs.forEach(f => { g.globalAlpha = Math.max(0, f.life / .35); dot(f.x, f.y, f.r * g.globalAlpha, look ? look.colors[0] : flakeColor(f)); });
+        g.globalAlpha = 1;
+        // 雪だるま
+        const s = snowmanPos(), y = s.y + 5 - Math.abs(Math.sin(hop * Math.PI * 2)) * 14 * Math.min(hop, 1);
+        const x = s.x, wag = hop ? Math.sin(hop * Math.PI * 8) * 4 : calm ? 0 : Math.sin(performance.now() / 520) * 3.5;
+        // 飾り毛のあるしっぽ（タップすると振る）
+        const tail = `M${x - 11} ${y - 16} C${x - 20} ${y - 17} ${x - 28} ${y - 15 + wag} ${x - 31} ${y - 9 + wag} L${x - 26} ${y - 9 + wag * .6} L${x - 25} ${y - 5} L${x - 20} ${y - 7} L${x - 16} ${y - 4} L${x - 11} ${y - 6}Z`;
+        g.fillStyle = '#D9A35C'; g.fill(new Path2D(tail));
+        if (!dogArt) { dogArt = makeDog(false); dogBlink = makeDog(true); }
+        // 4秒ごとにぱちっと瞬き
+        g.drawImage(!calm && performance.now() % 4000 < 160 ? dogBlink : dogArt, x - 30, y - 71, 60, 76);
+        if (dogSnow > .02) {
+          const at = (u, v, head) => head ? [50 + (u - 50) * .83, 54 + (v - 54) * .83] : [u, v];
+          g.globalAlpha = Math.min(1, dogSnow * 1.3);
+          [[47, 8, 9, 2.6, -.06, 1], [56, 9, 4, 1.8, .2, 1], [26, 13.5, 4.5, 1.7, -.55, 1], [74, 13.5, 4, 1.5, .55, 1], [25, 82, 5.5, 2, -.6, 0], [75.5, 82.5, 4.5, 1.7, .62, 0]]
+            .forEach(([u, v, rx, ry, rot, head], i) => {
+              const [au, av] = at(u, v, head), k = .55 * (head ? .83 : 1) * (.35 + .65 * dogSnow);
+              const px = x - 30 + (au + 4.5) * .55, py = y - 71 + (av + 6) * .55;
+              if (look) petal(g, px, py, 1.6 + 1.6 * dogSnow, rot * 3 + i, season, look.colors[i % 3]);
+              else blob(g, px, py, rx * k, ry * k, '#F4F7FF', rot, 50 + i, .2);
+            });
+          g.globalAlpha = 1;
+        }
+        const mound = new Path2D(`M${x - 34} ${h} L${x - 34} ${s.y + 4} Q${x - 26} ${s.y + 2} ${x - 18} ${s.y + 4} Q${x - 9} ${s.y + 1} ${x} ${s.y + 3} Q${x + 10} ${s.y + .5} ${x + 19} ${s.y + 3.5} Q${x + 27} ${s.y + 2} ${x + 32} ${s.y + 4} L${x + 32} ${h}Z`);
+        g.fillStyle = look ? mixHex(sky.ground, look.ground[0], look.ground[1]) : sky.ground; g.fill(mound);
+        g.save(); g.clip(mound); glow(l.x - 10, h, 120, .75 * sky.lamp); g.restore();
+      };
+      const step = (dt, t) => {
+        flakes.forEach((f, i) => {
+          f.y += f.v * dt; f.x += Math.sin(t / 900 + f.p) * 8 * dt;
+          const bin = Math.max(0, Math.min(pile.length - 1, Math.round(f.x / STEP)));
+          if (f.y >= h - pile[bin]) {
+            if (pile[bin] < 11) pile[bin] += f.r * .5;
+            flakes[i] = newFlake();
+          }
+        });
+        for (let i = 1; i < pile.length - 1; i++) pile[i] += ((pile[i - 1] + pile[i + 1]) / 2 - pile[i]) * .05;
+        melt();
+        dogSnow = Math.min(1, dogSnow + dt / 25);
+        benchSnow = Math.min(1, benchSnow + dt / 25);
+        lampSnow = Math.min(1, lampSnow + dt / 25);
+        puffs.forEach(f => { f.life -= dt; });
+        puffs = puffs.filter(f => f.life > 0);
+        hop = Math.max(0, hop - dt * 1.4);
+      };
+      // 指やカーソルのまわりの雪は、体温で溶けて消える
+      const MELT = 26;
+      let finger = null;
+      let dogSnow = 1, benchSnow = 1, lampSnow = 1;
+      const melt = () => {
+        if (!finger) return;
+        const d = snowmanPos();
+        if (Math.abs(finger.x - d.x) < 30 && finger.y > d.y - 80) dogSnow = Math.max(0, dogSnow - .04);
+        if (benchLeft !== null && finger.x > benchLeft - 6 && finger.x < benchLeft + 80 * 1.279 + 6 && finger.y > h - 75) benchSnow = Math.max(0, benchSnow - .04);
+        const l = lampPos();
+        if (Math.abs(finger.x - (l.x - 5)) < 28 && Math.abs(finger.y - l.y) < 28) lampSnow = Math.max(0, lampSnow - .04);
+        flakes.forEach((f, i) => {
+          if (Math.hypot(f.x - finger.x, f.y - finger.y) < MELT) {
+            puffs.push({ x: f.x, y: f.y, r: f.r, life: .35 });
+            flakes[i] = newFlake();
+          }
+        });
+      };
+      const touch = (e, isTap) => {
+        const r = cv.getBoundingClientRect();
+        finger = { x: e.clientX - r.left, y: e.clientY - r.top };
+        const s = snowmanPos();
+        if (isTap && Math.abs(finger.x - s.x) < 26 && finger.y > s.y - 74) hop = 1;
+        melt();
+        if (calm) draw();
+      };
+      const card = document.getElementById('home-hero-card');
+      const lift = () => { finger = null; };
+      card.style.touchAction = 'pan-y';
+      card.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) touch(e, true); });
+      card.addEventListener('pointermove', (e) => touch(e, false));
+      card.addEventListener('pointerleave', lift);
+      card.addEventListener('pointercancel', lift);
+      card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') lift(); });
+      const loop = (t) => {
+        if (cv.clientWidth && !document.hidden) {
+          if (cv.clientWidth !== w || cv.clientHeight !== h) resize();
+          step(Math.min((t - last) / 1000, .05), t);
+          draw();
+        }
+        last = t;
+        if (!calm) requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    })();
+
     // Firestoreから受け取ったデータを画面に反映するフック
     window.__applyRemoteData = (k, val) => {
       if (val === undefined || val === null) return;
+      setTimeout(renderHome);
       try { localStorage.setItem(k, JSON.stringify(val)); } catch {}
       if (k === KEYS.todos) { todos = val; renderTodos(); }
       else if (k === KEYS.movies) { movies = val; renderMovies(); }
@@ -2388,6 +3194,76 @@
         console.error('Logout error:', e);
       }
     });
+  </script>
+
+  <!-- 小さな動き（マイクロインタラクション） -->
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      button { transition-property: color, background-color, border-color, scale; transition-duration: .18s; transition-timing-function: cubic-bezier(.3,1.8,.5,1); }
+      button:active { scale: .92; }
+      section[id^="tab-"]:not(.hidden), div[id^="tab-"]:not(.hidden), main [id^="tab-"]:not(.hidden) { animation: mi-rise .3s ease-out; }
+      form[id$="-form"]:not(.hidden), [id$="-modal"]:not(.hidden) > div { animation: mi-pop .32s cubic-bezier(.3,1.5,.5,1); }
+      #toast:not(.hidden) { animation: mi-drop .35s cubic-bezier(.3,1.6,.5,1); }
+    }
+    @keyframes mi-rise { from { opacity: 0; translate: 0 10px; } }
+    @keyframes mi-pop { from { opacity: 0; scale: .94; } }
+    @keyframes mi-drop { from { opacity: 0; translate: 0 -16px; } }
+    .mi-fx { position: fixed; z-index: 60; pointer-events: none; }
+  </style>
+  <script>
+    (() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const play = (el, frames, ms = 450) => el && el.animate(frames, { duration: ms, easing: 'ease-out' });
+      const pop = [{ scale: 1 }, { scale: 1.25 }, { scale: .92 }, { scale: 1 }];
+      const wiggle = [0, -14, 12, -8, 5, 0].map(d => ({ rotate: d + 'deg' }));
+      const spin = [{ rotate: '0deg' }, { rotate: '360deg' }];
+      const drop = [{ translate: '0 0' }, { translate: '0 -9px' }, { translate: '0 2px' }, { translate: '0 0' }];
+      const fx = (x, y, css, frames, ms) => {
+        const d = document.createElement('div');
+        d.className = 'mi-fx';
+        d.style.cssText = `left:${x}px;top:${y}px;${css}`;
+        document.body.appendChild(d);
+        d.animate(frames, { duration: ms, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).onfinish = () => d.remove();
+        return d;
+      };
+      // チェックした瞬間に紙吹雪
+      const burst = (x, y) => ['#D97757', '#2356A8', '#F2B134', '#4E9E62', '#F79BB6', '#D97757', '#2356A8', '#F2B134'].forEach((c, i) => {
+        const a = i / 8 * Math.PI * 2;
+        fx(x - 3, y - 3, `width:6px;height:6px;border-radius:2px;background:${c}`,
+          [{ translate: '0 0', opacity: 1 }, { translate: `${Math.cos(a) * 30}px ${Math.sin(a) * 30}px`, rotate: '180deg', opacity: 0 }], 600);
+      });
+      // 押したものに合わせた動き
+      const RULES = [
+        ['#header-settings-btn', spin],
+        ['#home-weather-btn, [id$="-fetch-btn"]', pop],
+        ['#place-gps-btn', drop],
+        ['#place-search-btn, [onclick^="delete"], #td-delete, #money-del-period-btn', wiggle],
+        ['[onclick^="edit"], #td-edit', wiggle],
+        ['[data-bs], [data-ms], [data-tc], [data-wp], [id^="rf-tab-"], [id^="todo-view-"], [id^="money-view-"], [onclick^="set"]', pop],
+      ];
+      document.addEventListener('click', (e) => {
+        const box = e.target.closest('[role="checkbox"]');
+        if (box && box.getAttribute('aria-checked') === 'false') {
+          const r = box.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height / 2);
+        }
+        const b = e.target.closest('button');
+        if (!b) return;
+        const rule = RULES.find(([sel]) => b.matches(sel));
+        if (rule) play(b.querySelector('svg, i') || b, rule[1]);
+      }, true);
+      // 保存できたら緑のチェックを表示（データが変わった時だけ）
+      const snap = () => { try { return JSON.stringify(Object.entries(localStorage).sort()); } catch { return ''; } };
+      let before = '';
+      window.addEventListener('submit', () => { before = snap(); }, true);
+      window.addEventListener('submit', () => {
+        if (snap() === before) return;
+        const d = fx(innerWidth / 2 - 32, innerHeight / 2 - 32,
+          'width:64px;height:64px;border-radius:50%;background:#4E9E62;color:#fff;display:flex;align-items:center;justify-content:center;font:700 34px sans-serif',
+          [{ scale: .3, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .3 }, { scale: 1, opacity: 1, offset: .75 }, { scale: .9, opacity: 0 }], 900);
+        d.textContent = '✓';
+      });
+    })();
   </script>
 </body>
 </html>
