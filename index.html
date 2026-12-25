@@ -129,6 +129,9 @@
     }
 
     /* Watch・Readの「条件で絞り込む」ボックスは枠線・影なし */
+        .filter-box summary::-webkit-details-marker { display: none; }
+    .filter-box[open] .filter-chevron { transform: rotate(180deg); }
+
     #tab-movie .filter-box,
     #tab-book .filter-box {
       border: 0 !important;
@@ -720,25 +723,25 @@
         <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
       </form>
 
-      <div class="flex items-center justify-between gap-2">
-        <div id="movie-status-filters" class="flex gap-1.5">
-          <button type="button" data-ms="all" class="ms-btn px-3 py-1 rounded-full text-xs font-bold bg-terracotta text-white">すべて</button>
-          <button type="button" data-ms="want" class="ms-btn px-3 py-1 rounded-full text-xs font-bold bg-card text-inkMuted">見たい</button>
-          <button type="button" data-ms="done" class="ms-btn px-3 py-1 rounded-full text-xs font-bold bg-card text-inkMuted">鑑賞済み</button>
+      <details class="filter-box bg-card rounded-2xl p-3">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+          <span class="text-xs font-bold text-ink">条件で絞り込む <span id="movie-count" class="font-normal text-inkMuted ml-1">0 件</span></span>
+          <span class="filter-chevron text-xs text-inkMuted" aria-hidden="true">▼</span>
+        </summary>
+        <div class="space-y-2 pt-2">
+          <div class="text-[10px] font-bold text-inkMuted">状態</div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-ms="all" class="ms-btn px-3 py-1 rounded-full text-xs font-bold shrink-0">すべて</button>
+            <button type="button" data-ms="want" class="ms-btn px-3 py-1 rounded-full text-xs font-bold shrink-0">見たい</button>
+            <button type="button" data-ms="done" class="ms-btn px-3 py-1 rounded-full text-xs font-bold shrink-0">鑑賞済み</button>
+          </div>
+          <div class="text-[10px] font-bold text-inkMuted">メディアタイプ</div>
+          <div id="movie-media-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="text-[10px] font-bold text-inkMuted">ジャンル</div>
+          <div id="movie-genre-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="text-right"><button type="button" id="movie-filter-clear" class="text-xs font-bold text-terracotta">クリア</button></div>
         </div>
-        <span id="movie-count" class="text-xs text-inkMuted">0 件</span>
-      </div>
-
-      <div class="filter-box bg-card rounded-2xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-ink">条件で絞り込む</span>
-          <button type="button" id="movie-filter-clear" class="text-xs font-bold text-terracotta">クリア</button>
-        </div>
-        <div class="text-[10px] font-bold text-inkMuted">メディアタイプ</div>
-        <div id="movie-media-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-        <div class="text-[10px] font-bold text-inkMuted">ジャンル</div>
-        <div id="movie-genre-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-      </div>
+      </details>
 
       <div id="movie-list" class="grid grid-cols-3 gap-2"></div>
     </section>
@@ -783,26 +786,26 @@
         <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
       </form>
 
-      <div class="flex items-center justify-between gap-2">
-        <div id="book-status-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-bs="all" class="bs-btn px-3 py-1 rounded-full text-xs font-bold bg-terracotta text-white">すべて</button>
-          <button type="button" data-bs="want" class="bs-btn px-3 py-1 rounded-full text-xs font-bold bg-card text-inkMuted">読みたい</button>
-          <button type="button" data-bs="reading" class="bs-btn px-3 py-1 rounded-full text-xs font-bold bg-card text-inkMuted">読書中</button>
-          <button type="button" data-bs="done" class="bs-btn px-3 py-1 rounded-full text-xs font-bold bg-card text-inkMuted">読了</button>
+      <details class="filter-box bg-card rounded-2xl p-3">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+          <span class="text-xs font-bold text-ink">条件で絞り込む <span id="book-count" class="font-normal text-inkMuted ml-1">0 冊</span></span>
+          <span class="filter-chevron text-xs text-inkMuted" aria-hidden="true">▼</span>
+        </summary>
+        <div class="space-y-2 pt-2">
+          <div class="text-[10px] font-bold text-inkMuted">状態</div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-bs="all" class="bs-btn px-3 py-1 rounded-full text-xs font-bold shrink-0">すべて</button>
+            <button type="button" data-bs="want" class="bs-btn px-3 py-1 rounded-full text-xs font-bold shrink-0">読みたい</button>
+            <button type="button" data-bs="reading" class="bs-btn px-3 py-1 rounded-full text-xs font-bold shrink-0">読書中</button>
+            <button type="button" data-bs="done" class="bs-btn px-3 py-1 rounded-full text-xs font-bold shrink-0">読了</button>
+          </div>
+          <div class="text-[10px] font-bold text-inkMuted">種類</div>
+          <div id="book-type-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="text-[10px] font-bold text-inkMuted">ジャンル</div>
+          <div id="book-genre-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="text-right"><button type="button" id="book-filter-clear" class="text-xs font-bold text-terracotta">クリア</button></div>
         </div>
-        <span id="book-count" class="text-xs text-inkMuted shrink-0">0 冊</span>
-      </div>
-
-      <div class="filter-box bg-card rounded-2xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-ink">条件で絞り込む</span>
-          <button type="button" id="book-filter-clear" class="text-xs font-bold text-terracotta">クリア</button>
-        </div>
-        <div class="text-[10px] font-bold text-inkMuted">種類</div>
-        <div id="book-type-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-        <div class="text-[10px] font-bold text-inkMuted">ジャンル</div>
-        <div id="book-genre-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-      </div>
+      </details>
 
       <div id="book-list" class="grid grid-cols-3 gap-2"></div>
     </section>
@@ -1346,7 +1349,10 @@
       h.style.borderColor = dark ? 'rgba(255,255,255,0.22)' : '#2356A8';
 
       const navBtn = document.querySelector(`.nav-btn[data-tab="${currentTab}"] svg`);
-      iconWrap.innerHTML = navBtn ? navBtn.outerHTML : '';
+      const moreIcon = document.querySelector(`.more-tab-btn[data-more-tab="${currentTab}"] svg`);
+      iconWrap.innerHTML = (navBtn || moreIcon)?.outerHTML || '';
+      // 「その他」メニュー側のアイコンは、ナビと同じ大きさにそろえる
+      if (!navBtn && moreIcon) iconWrap.firstElementChild.setAttribute('class', document.querySelector('.nav-btn[data-tab="home"] svg').getAttribute('class') || '');
     };
 
     const switchTab = (tab) => {
@@ -2432,13 +2438,13 @@
     const renderMovies = () => {
       document.querySelectorAll('.ms-btn').forEach(b => {
         const active = b.dataset.ms === mvStatus;
-        b.className = `ms-btn px-3 py-1 rounded-full text-xs font-bold ${active ? 'bg-terracotta text-white' : 'bg-card text-inkMuted'}`;
+        b.className = `ms-btn px-3 py-1 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-terracotta text-white' : 'bg-cream text-inkMuted'}`;
       });
-      document.getElementById('movie-media-filters').innerHTML = MOVIE_MEDIAS.map(m => `
-        <button type="button" onclick="setMvMedia('${m}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${mvMedia === m ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${m === 'all' ? 'すべて' : m}</button>
+      document.getElementById('movie-media-filters').innerHTML = MOVIE_MEDIAS.map(o => `
+        <button type="button" onclick="setMvMedia('${o}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${mvMedia === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : o}</button>
       `).join('');
-      document.getElementById('movie-genre-filters').innerHTML = MOVIE_GENRES.map(g => `
-        <button type="button" onclick="setMvGenre('${g}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${mvGenre === g ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${g === 'all' ? 'すべて' : g}</button>
+      document.getElementById('movie-genre-filters').innerHTML = MOVIE_GENRES.map(o => `
+        <button type="button" onclick="setMvGenre('${o}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${mvGenre === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : o}</button>
       `).join('');
       const items = movies.filter(x => (mvStatus === 'all' || x.status === mvStatus) && (mvMedia === 'all' || x.media === mvMedia) && (mvGenre === 'all' || x.genre === mvGenre));
       document.getElementById('movie-count').textContent = `${items.length} 件`;
@@ -2450,7 +2456,6 @@
               ? `<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.title)}" onerror="this.style.display='none'" class="w-full h-full object-cover">`
               : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center gap-1 bg-[#FDF7E7]"><svg class="w-5 h-5 text-[#2356A8]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg><span class="text-[8px] font-bold text-[#2356A8] tracking-wider">NOW SHOWING</span></div>`
             }
-            <span class="absolute top-1.5 left-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-[#FDE96A] text-[#1E4278] font-tabular">No.${String(idx + 1).padStart(2, '0')}</span>
           </div>
           <div class="p-1.5 flex-1 flex flex-col justify-between gap-1.5">
             <div class="space-y-0.5">
@@ -2497,7 +2502,7 @@
     };
     window.deleteMovie = (id) => { movies = movies.filter(x => x.id !== id); saveData(KEYS.movies, movies); renderMovies(); };
     document.querySelectorAll('.ms-btn').forEach(b => b.addEventListener('click', () => { mvStatus = b.dataset.ms; renderMovies(); }));
-    document.getElementById('movie-filter-clear').addEventListener('click', () => { mvMedia = 'all'; mvGenre = 'all'; renderMovies(); });
+    document.getElementById('movie-filter-clear').addEventListener('click', () => { mvStatus = 'all'; mvMedia = 'all'; mvGenre = 'all'; renderMovies(); });
     document.getElementById('movie-form-close').addEventListener('click', () => {
       document.getElementById('movie-form').reset();
       document.getElementById('movie-id').value = '';
@@ -2605,13 +2610,13 @@
     const renderBooks = () => {
       document.querySelectorAll('.bs-btn').forEach(b => {
         const active = b.dataset.bs === bkStatus;
-        b.className = `bs-btn px-3 py-1 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-terracotta text-white' : 'bg-card text-inkMuted'}`;
+        b.className = `bs-btn px-3 py-1 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-terracotta text-white' : 'bg-cream text-inkMuted'}`;
       });
-      document.getElementById('book-type-filters').innerHTML = BOOK_TYPES.map(t => `
-        <button type="button" onclick="setBkType('${t}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${bkType === t ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${t === 'all' ? 'すべて' : t}</button>
+      document.getElementById('book-type-filters').innerHTML = BOOK_TYPES.map(o => `
+        <button type="button" onclick="setBkType('${o}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${bkType === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : o}</button>
       `).join('');
-      document.getElementById('book-genre-filters').innerHTML = BOOK_GENRES.map(g => `
-        <button type="button" onclick="setBkGenre('${g}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${bkGenre === g ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${g === 'all' ? 'すべて' : g}</button>
+      document.getElementById('book-genre-filters').innerHTML = BOOK_GENRES.map(o => `
+        <button type="button" onclick="setBkGenre('${o}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${bkGenre === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : o}</button>
       `).join('');
       const items = books.filter(x => (bkStatus === 'all' || x.status === bkStatus) && (bkType === 'all' || x.type === bkType) && (bkGenre === 'all' || x.genre === bkGenre));
       document.getElementById('book-count').textContent = `${items.length} 冊`;
@@ -2624,7 +2629,6 @@
               ? `<img src="${escapeHtml(x.image)}" alt="${escapeHtml(x.title)}" onerror="this.style.display='none'" class="w-full h-full object-cover">`
               : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center gap-1 bg-[#FDF7E7]"><svg class="w-5 h-5 text-[#2356A8]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg><span class="text-[8px] font-bold text-[#2356A8] tracking-wider">READING</span></div>`
             }
-            <span class="absolute top-1.5 left-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-[#FDE96A] text-[#1E4278] font-tabular">No.${String(idx + 1).padStart(2, '0')}</span>
           </div>
           <div class="p-1.5 flex-1 flex flex-col justify-between gap-1.5">
             <div class="space-y-0.5">
@@ -2730,7 +2734,7 @@
     };
     window.deleteBook = (id) => { books = books.filter(x => x.id !== id); saveData(KEYS.books, books); renderBooks(); };
     document.querySelectorAll('.bs-btn').forEach(b => b.addEventListener('click', () => { bkStatus = b.dataset.bs; renderBooks(); }));
-    document.getElementById('book-filter-clear').addEventListener('click', () => { bkType = 'all'; bkGenre = 'all'; renderBooks(); });
+    document.getElementById('book-filter-clear').addEventListener('click', () => { bkStatus = 'all'; bkType = 'all'; bkGenre = 'all'; renderBooks(); });
     document.getElementById('book-form-close').addEventListener('click', () => {
       document.getElementById('book-form').reset();
       document.getElementById('book-id').value = '';
