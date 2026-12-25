@@ -1786,49 +1786,90 @@
     let calMonth = nowDate.getMonth();
     let activeTodoDetailId = null;
 
+    // 並び替え：マウスはそのままドラッグ、タッチは長押ししてからドラッグ
     const enableDragSort = (containerEl, getArray, setArray, storageKey, rerender) => {
       if (!containerEl) return;
-      let dragId = null;
-      const items = [...containerEl.querySelectorAll('[data-sort-id]')];
-      items.forEach(el => {
-        el.setAttribute('draggable', 'true');
+      containerEl.querySelectorAll('[data-sort-id]').forEach(el => {
         el.style.cursor = 'grab';
-        el.addEventListener('dragstart', (e) => {
-          dragId = el.dataset.sortId;
-          el.classList.add('opacity-60', 'scale-[0.98]');
-          if (e.dataTransfer) {
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', dragId);
-          }
-        });
-        el.addEventListener('dragend', () => {
-          dragId = null;
-          el.classList.remove('opacity-60', 'scale-[0.98]');
-          items.forEach(i => i.classList.remove('ring-2', 'ring-accentBlue'));
-        });
-        el.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          if (dragId && dragId !== el.dataset.sortId) {
-            el.classList.add('ring-2', 'ring-accentBlue');
-          }
-        });
-        el.addEventListener('dragleave', () => {
-          el.classList.remove('ring-2', 'ring-accentBlue');
-        });
-        el.addEventListener('drop', (e) => {
-          e.preventDefault();
-          el.classList.remove('ring-2', 'ring-accentBlue');
-          const targetId = el.dataset.sortId;
-          if (!dragId || dragId === targetId) return;
+        el.style.userSelect = el.style.webkitUserSelect = 'none';
+        el.style.webkitTouchCallout = 'none';
+        el.querySelectorAll('img, a').forEach(x => { x.draggable = false; });
+        let start = null, active = false, timer = null, over = null, lastTouch = 0;
+        const mark = (t) => {
+          if (over) over.style.outline = '';
+          over = t;
+          if (over) over.style.outline = '2px solid var(--theme-accent1)';
+        };
+        const lift = () => {
+          active = true;
+          Object.assign(el.style, { position: 'relative', zIndex: '30', opacity: '0.85', pointerEvents: 'none', transition: 'none' });
+        };
+        const move = (x, y) => {
+          el.style.transform = `translate(${x + window.scrollX - start.px}px, ${y + window.scrollY - start.py}px)`;
+          const t = document.elementFromPoint(x, y)?.closest('[data-sort-id]');
+          mark(t && t !== el && containerEl.contains(t) ? t : null);
+          if (y < 70) window.scrollBy(0, -12);
+          else if (y > window.innerHeight - 90) window.scrollBy(0, 12);
+        };
+        const begin = (x, y) => { start = { x, y, px: x + window.scrollX, py: y + window.scrollY }; };
+        const finish = (commit) => {
+          clearTimeout(timer);
+          const target = over, was = active;
+          mark(null); start = null; active = false;
+          if (!was) return;
+          Object.assign(el.style, { position: '', zIndex: '', opacity: '', pointerEvents: '', transition: '', transform: '' });
+          // ドラッグ直後のクリックは無効にする
+          const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
+          window.addEventListener('click', stop, true);
+          setTimeout(() => window.removeEventListener('click', stop, true), 50);
+          if (!commit || !target) return;
           const arr = [...getArray()];
-          const fromIdx = arr.findIndex(x => x.id === dragId);
-          const toIdx = arr.findIndex(x => x.id === targetId);
-          if (fromIdx === -1 || toIdx === -1) return;
-          const [moved] = arr.splice(fromIdx, 1);
-          arr.splice(toIdx, 0, moved);
-          setArray(arr);
-          saveData(storageKey, arr);
-          rerender();
+          const from = arr.findIndex(a => a.id === el.dataset.sortId);
+          const to = arr.findIndex(a => a.id === target.dataset.sortId);
+          if (from < 0 || to < 0) return;
+          arr.splice(to, 0, arr.splice(from, 1)[0]);
+          setArray(arr); saveData(storageKey, arr); rerender();
+        };
+        const skip = (t) => t.closest('button, a, input, select, textarea, summary, details');
+
+        el.addEventListener('touchstart', (e) => {
+          lastTouch = Date.now();
+          if (e.touches.length > 1 || skip(e.target)) return;
+          begin(e.touches[0].clientX, e.touches[0].clientY);
+          timer = setTimeout(lift, 350);
+        }, { passive: true });
+        el.addEventListener('touchmove', (e) => {
+          if (!start) return;
+          const { clientX: x, clientY: y } = e.touches[0];
+          if (!active) {
+            if (Math.hypot(x - start.x, y - start.y) > 8) { clearTimeout(timer); start = null; }
+            return;
+          }
+          e.preventDefault(); e.stopPropagation();
+          move(x, y);
+        }, { passive: false });
+        el.addEventListener('touchend', (e) => {
+          lastTouch = Date.now();
+          if (active) { e.preventDefault(); e.stopPropagation(); }
+          finish(true);
+        });
+        el.addEventListener('touchcancel', () => finish(false));
+
+        el.addEventListener('mousedown', (e) => {
+          if (e.button !== 0 || Date.now() - lastTouch < 800 || skip(e.target)) return;
+          e.preventDefault();
+          begin(e.clientX, e.clientY);
+          const onMove = (ev) => {
+            if (!active && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 5) lift();
+            if (active) move(ev.clientX, ev.clientY);
+          };
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            finish(true);
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
         });
       });
     };
@@ -2777,7 +2818,7 @@
       const items = places.filter(p => placeFilter === 'all' || p.cat === placeFilter);
       document.getElementById('place-list').innerHTML = items.map(p => {
         const gmap = p.gmapUrl || (p.lat && p.lng ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`);
-        return `<div class="bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start justify-between gap-2">
+        return `<div data-sort-id="${p.id}" class="bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start justify-between gap-2">
           <div class="space-y-1 min-w-0">
             ${p.cat ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta">${escapeHtml(p.cat)}</span>` : ''}
             <div class="text-sm font-bold text-ink">${escapeHtml(p.name)}</div>
@@ -2798,6 +2839,7 @@
           </details>
         </div>`;
       }).join('') || `<div class="text-center text-xs text-inkMuted py-6">${places.length ? 'このカテゴリーの場所はありません' : '場所が登録されていません'}</div>`;
+      enableDragSort(document.getElementById('place-list'), () => places, (a) => { places = a; }, KEYS.places, renderPlaces);
     };
     // メニューの外をタップしたら閉じる
     document.addEventListener('click', (e) => {
@@ -2878,6 +2920,13 @@
       }
     };
 
+    // 作成日はidの作成時刻から出す（編集してもidは変わらない）
+    const tilDate = (t) => {
+      const ms = Number(String(t.id).replace('til-', ''));
+      if (!(ms > 1e12)) return '';
+      const d = new Date(ms), p = (v) => String(v).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    };
     const renderTils = () => {
       const q = (document.getElementById('til-search')?.value || '').trim().toLowerCase();
       document.querySelectorAll('.tc-btn').forEach(b => {
@@ -2892,22 +2941,21 @@
         </div>
         ${items.length ? `
           <div class="grid grid-cols-3 gap-2">
-            ${items.map((t, idx) => {
-              const no = String(items.length - idx).padStart(2, '0');
+            ${items.map((t) => {
               const cs = TIL_CAT_COLORS[t.cat] || TIL_CAT_COLORS['その他'];
               return `
-                <div class="til-card aspect-square w-full cursor-pointer" onclick="this.classList.toggle('is-flipped')">
+                <div data-sort-id="${t.id}" class="til-card aspect-square w-full cursor-pointer" onclick="this.classList.toggle('is-flipped')">
                   <div class="til-card-inner">
                     <!-- 表面：濃い背景＋白文字 -->
                     <div class="til-face til-face-front rounded-xl overflow-hidden shadow-sm flex flex-col border" style="background-color:${cs.backBg}; border-color:${cs.backBorder};">
                       <div class="relative flex-1 w-full flex flex-col items-center justify-center p-2 text-center">
-                        <span class="absolute top-1.5 left-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-full font-tabular" style="background-color:rgba(255,255,255,0.22); color:#FFFFFF;">No.${no}</span>
+                        <span class="absolute top-1.5 left-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-full font-tabular" style="background-color:rgba(255,255,255,0.22); color:#FFFFFF;">${tilDate(t)}</span>
                         <span class="text-sm font-bold leading-snug line-clamp-2 break-words w-full text-white">${escapeHtml(t.word)}</span>
                       </div>
                     </div>
                     <!-- 裏面：極薄背景＋濃い文字 -->
                     <div class="til-face til-face-back rounded-xl shadow-sm p-2 flex flex-col justify-center border" style="background-color:${cs.frontBg}; border-color:${cs.frontBorder};">
-                      <button type="button" onclick="event.stopPropagation(); openTilDetail('${t.id}', '${no}')" aria-label="詳細・編集" class="absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center hover:bg-black/5 transition" style="color:${cs.frontText};">
+                      <button type="button" onclick="event.stopPropagation(); openTilDetail('${t.id}')" aria-label="詳細・編集" class="absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center hover:bg-black/5 transition" style="color:${cs.frontText};">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
                       </button>
                       <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden px-1">
@@ -2921,13 +2969,14 @@
           </div>
         ` : `<div class="bg-card border border-borderSubtle rounded-xl p-6 text-center text-xs text-inkMuted shadow-sm">まだ記録がありません</div>`}
       `;
+      enableDragSort(document.getElementById('til-list'), () => tils, (a) => { tils = a; }, KEYS.tils, renderTils);
     };
 
-    window.openTilDetail = (id, no) => {
+    window.openTilDetail = (id) => {
       const t = tils.find(x => x.id === id);
       if (!t) return;
       activeTilDetailId = id;
-      document.getElementById('til-d-num').textContent = `No.${no}`;
+      document.getElementById('til-d-num').textContent = tilDate(t);
       document.getElementById('til-d-cat').textContent = t.cat || 'その他';
       document.getElementById('til-d-word').textContent = t.word || '';
       document.getElementById('til-d-meaning').textContent = t.meaning || '';
@@ -3363,7 +3412,7 @@
     document.getElementById('money-add-period-btn').addEventListener('click', () => {
       const p = getMoneyPeriod(), now = new Date();
       const blank = (rows) => (rows || []).map(r => ({ ...r, amount: 0 }));
-      const next = { id: 'mn-' + Date.now(), label: `${now.getMonth() + 1}/${now.getDate()}`, goalLabel: p.goalLabel || '', goalAmount: 0, transport: 0, starbucks: 0, food: 0, incomes: blank(p.incomes), fixed: blank(p.fixed), social: [] };
+      const next = { id: 'mn-' + Date.now(), label: `${(parseInt(moneyPeriods[0].label, 10) || now.getMonth() + 1) % 12 + 1}/20`, goalLabel: p.goalLabel || '', goalAmount: 0, transport: 0, starbucks: 0, food: 0, incomes: blank(p.incomes), fixed: blank(p.fixed), social: [] };
       moneyPeriods.unshift(next);
       currentMoneyPeriodId = next.id;
       saveMoney(); renderMoney();
@@ -3375,6 +3424,18 @@
       currentMoneyPeriodId = moneyPeriods[0].id;
       saveMoney(); renderMoney();
     });
+
+    // 8〜11月の過去シートを一度だけ追加（削除しても復活しない）
+    if (!moneyPeriods.some(p => p.pastSeeded)) {
+      const base = moneyPeriods[0];
+      const blank = (rows) => (rows || []).map(r => ({ ...r, amount: 0 }));
+      [11, 10, 9, 8].forEach(m => {
+        if (moneyPeriods.some(p => p.label === `${m}/20`)) return;
+        moneyPeriods.push({ id: 'mn-past-' + m, label: `${m}/20`, goalLabel: '', goalAmount: 0, transport: 0, starbucks: 0, food: 0, incomes: blank(base.incomes), fixed: blank(base.fixed), social: [] });
+      });
+      moneyPeriods.forEach(p => { p.pastSeeded = true; });
+      localStorage.setItem(KEYS.money, JSON.stringify(moneyPeriods));
+    }
 
     // 初期描画
     applyHeaderStyle();
