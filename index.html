@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>me</title>
+  <title>日常サポートノートアプリ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -728,7 +728,7 @@
             <option value="mid" selected>優先度：中</option>
             <option value="low">優先度：低</option>
           </select>
-          <input type="number" id="wish-price" placeholder="価格（¥）" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs font-tabular focus:outline-none focus:border-terracotta">
+          <input type="text" inputmode="numeric" data-money id="wish-price" placeholder="価格（¥）" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs font-tabular focus:outline-none focus:border-terracotta">
         </div>
         <textarea id="wish-memo" rows="2" placeholder="メモ・買う理由など（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta"></textarea>
         <button type="submit" class="w-full py-2.5 bg-terracotta text-white rounded-full text-xs font-bold">保存する</button>
@@ -798,7 +798,7 @@
             <input type="text" id="money-goal-label" placeholder="目的別・貯金（任意）" class="w-36 bg-transparent text-xs font-medium text-ink focus:outline-none">
             <div class="flex items-center gap-1">
               <span class="text-xs text-inkMuted">¥</span>
-              <input type="number" id="money-goal-amount" placeholder="0" class="w-24 text-right bg-cream border border-borderSubtle rounded-lg px-2 py-1 text-xs font-bold text-ink focus:outline-none focus:border-terracotta">
+              <input type="text" inputmode="numeric" data-money id="money-goal-amount" placeholder="0" class="w-24 text-right bg-cream border border-borderSubtle rounded-lg px-2 py-1 text-xs font-bold text-ink focus:outline-none focus:border-terracotta">
             </div>
           </div>
         </div>
@@ -833,15 +833,15 @@
           <div class="grid grid-cols-3 gap-2 pt-2 border-t border-borderSubtle">
             <div class="bg-cream rounded-xl p-2 text-center">
               <div class="text-[10px] font-medium text-inkMuted mb-1">交通費</div>
-              <input type="number" id="money-var-transport" placeholder="0" class="w-full text-center bg-card border border-borderSubtle rounded-lg px-1 py-1 text-xs font-bold">
+              <input type="text" inputmode="numeric" data-money id="money-var-transport" placeholder="0" class="w-full text-center bg-card border border-borderSubtle rounded-lg px-1 py-1 text-xs font-bold">
             </div>
             <div class="bg-cream rounded-xl p-2 text-center">
               <div class="text-[10px] font-medium text-inkMuted mb-1">スタバ</div>
-              <input type="number" id="money-var-starbucks" placeholder="0" class="w-full text-center bg-card border border-borderSubtle rounded-lg px-1 py-1 text-xs font-bold">
+              <input type="text" inputmode="numeric" data-money id="money-var-starbucks" placeholder="0" class="w-full text-center bg-card border border-borderSubtle rounded-lg px-1 py-1 text-xs font-bold">
             </div>
             <div class="bg-cream rounded-xl p-2 text-center">
               <div class="text-[10px] font-medium text-inkMuted mb-1">食費</div>
-              <input type="number" id="money-var-food" placeholder="0" class="w-full text-center bg-card border border-borderSubtle rounded-lg px-1 py-1 text-xs font-bold">
+              <input type="text" inputmode="numeric" data-money id="money-var-food" placeholder="0" class="w-full text-center bg-card border border-borderSubtle rounded-lg px-1 py-1 text-xs font-bold">
             </div>
           </div>
           <div class="flex items-center justify-between px-3.5 py-2.5 bg-terracottaLight/60 border border-terracotta/25 rounded-xl">
@@ -2476,7 +2476,7 @@
       document.getElementById('wish-url').value = w.url || '';
       document.getElementById('wish-image').value = w.image || '';
       document.getElementById('wish-priority').value = w.priority || 'mid';
-      document.getElementById('wish-price').value = w.price || '';
+      document.getElementById('wish-price').value = w.price ? fmtNum(w.price) : '';
       document.getElementById('wish-memo').value = w.memo || '';
       const wrap = document.getElementById('wish-preview-wrap');
       const img = document.getElementById('wish-preview-img');
@@ -2543,7 +2543,7 @@
         url: document.getElementById('wish-url').value.trim(),
         image: document.getElementById('wish-image').value.trim(),
         priority: document.getElementById('wish-priority').value,
-        price: Number(document.getElementById('wish-price').value) || 0,
+        price: parseNum(document.getElementById('wish-price').value),
         memo: document.getElementById('wish-memo').value.trim(),
       };
       if (editId) {
@@ -2593,6 +2593,20 @@
     let currentMoneyPeriodId = moneyPeriods[0].id;
     let moneyView = 'input';
     const getMoneyPeriod = () => moneyPeriods.find(p => p.id === currentMoneyPeriodId) || moneyPeriods[0];
+    const fmtNum = (n) => (Number(n) || 0).toLocaleString('ja-JP');
+    const parseNum = (v) => Number(String(v).replace(/,/g, '')) || 0;
+    // 金額欄は入力しながら3桁区切りにする（カーソル位置は保つ）
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (e.isComposing || !el.matches?.('input[data-money]')) return;
+      const clean = (v) => v.normalize('NFKC').replace(/[^0-9]/g, '');
+      const after = clean(el.value.slice(el.selectionStart)).length;
+      const raw = clean(el.value);
+      el.value = raw ? Number(raw).toLocaleString('ja-JP') : '';
+      let pos = el.value.length;
+      for (let n = after; n > 0 && pos > 0; pos--) if (/[0-9]/.test(el.value[pos - 1])) n--;
+      el.setSelectionRange(pos, pos);
+    }, true);
     const fmtYen = (n) => '¥' + (Number(n) || 0).toLocaleString('ja-JP');
 
     const calcMoneyStats = (p) => {
@@ -2694,7 +2708,7 @@
           </div>
           <div class="flex items-baseline gap-1">
             <span class="text-sm font-bold text-ink font-tabular select-none">¥</span>
-            <input type="number" value="${r.amount === 0 ? '' : r.amount}" placeholder="0" oninput="updateMoneyRow('${section}','${r.id}','amount',this.value)" class="w-full min-w-0 bg-transparent text-[15px] font-bold text-ink font-tabular tracking-tight focus:outline-none focus:text-terracotta">
+            <input type="text" inputmode="numeric" data-money value="${r.amount === 0 ? '' : fmtNum(r.amount)}" placeholder="0" oninput="updateMoneyRow('${section}','${r.id}','amount',this.value)" class="w-full min-w-0 bg-transparent text-[15px] font-bold text-ink font-tabular tracking-tight focus:outline-none focus:text-terracotta">
           </div>
         </div>
       `).join('');
@@ -2706,17 +2720,17 @@
       currentMoneyPeriodId = p.id;
       sel.innerHTML = moneyPeriods.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${escapeHtml(x.label)}</option>`).join('');
       document.getElementById('money-goal-label').value = p.goalLabel || '';
-      document.getElementById('money-goal-amount').value = p.goalAmount || '';
-      document.getElementById('money-var-transport').value = p.transport || '';
-      document.getElementById('money-var-starbucks').value = p.starbucks || '';
-      document.getElementById('money-var-food').value = p.food || '';
+      document.getElementById('money-goal-amount').value = p.goalAmount ? fmtNum(p.goalAmount) : '';
+      document.getElementById('money-var-transport').value = p.transport ? fmtNum(p.transport) : '';
+      document.getElementById('money-var-starbucks').value = p.starbucks ? fmtNum(p.starbucks) : '';
+      document.getElementById('money-var-food').value = p.food ? fmtNum(p.food) : '';
       renderMoneyRows('incomes', 'money-incomes-list');
       renderMoneyRows('fixed', 'money-fixed-list');
       renderMoneyRows('social', 'money-social-list');
       updateMoneySummary();
     };
     window.addMoneyRow = (section) => { const p = getMoneyPeriod(); p[section] = p[section] || []; p[section].push({ id: section.slice(0, 2) + '-' + Date.now(), name: '', amount: 0 }); saveData(KEYS.money, moneyPeriods); renderMoney(); };
-    window.updateMoneyRow = (section, id, field, val) => { const p = getMoneyPeriod(); const row = (p[section] || []).find(r => r.id === id); if (!row) return; row[field] = field === 'amount' ? (Number(val) || 0) : val; saveData(KEYS.money, moneyPeriods); updateMoneySummary(); };
+    window.updateMoneyRow = (section, id, field, val) => { const p = getMoneyPeriod(); const row = (p[section] || []).find(r => r.id === id); if (!row) return; row[field] = field === 'amount' ? parseNum(val) : val; saveData(KEYS.money, moneyPeriods); updateMoneySummary(); };
     window.deleteMoneyRow = (section, id) => { const p = getMoneyPeriod(); p[section] = (p[section] || []).filter(r => r.id !== id); saveData(KEYS.money, moneyPeriods); renderMoney(); };
     document.getElementById('money-period-select').addEventListener('change', (e) => { currentMoneyPeriodId = e.target.value; renderMoney(); });
     document.getElementById('money-add-period-btn').addEventListener('click', () => {
@@ -2733,7 +2747,7 @@
       askConfirm('この月の家計簿を削除しますか？', () => { moneyPeriods = moneyPeriods.filter(p => p.id !== currentMoneyPeriodId); currentMoneyPeriodId = moneyPeriods[0].id; saveData(KEYS.money, moneyPeriods); renderMoney(); });
     });
     [['money-goal-label','goalLabel',false],['money-goal-amount','goalAmount',true],['money-var-transport','transport',true],['money-var-starbucks','starbucks',true],['money-var-food','food',true]].forEach(([elId, key, isNum]) => {
-      document.getElementById(elId).addEventListener('input', (e) => { const p = getMoneyPeriod(); p[key] = isNum ? (Number(e.target.value) || 0) : e.target.value; saveData(KEYS.money, moneyPeriods); updateMoneySummary(); });
+      document.getElementById(elId).addEventListener('input', (e) => { const p = getMoneyPeriod(); p[key] = isNum ? parseNum(e.target.value) : e.target.value; saveData(KEYS.money, moneyPeriods); updateMoneySummary(); });
     });
 
     // 初期描画
@@ -3109,7 +3123,11 @@
       else if (k === KEYS.thanks) { thanks = val; renderThanks(); }
       else if (k === KEYS.tils) { tils = val; renderTils(); }
       else if (k === KEYS.wishes) { wishes = val; renderWishes(); }
-      else if (k === KEYS.money && Array.isArray(val) && val.length) { moneyPeriods = val; renderMoney(); }
+      else if (k === KEYS.money && Array.isArray(val) && val.length) {
+        // 自分の保存がそのまま返ってきた時は描き直さない（入力中のキーボードが閉じるため）
+        const norm = (v) => JSON.stringify(v, (_, o) => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).sort()) : o);
+        if (norm(val) !== norm(moneyPeriods)) { moneyPeriods = val; renderMoney(); }
+      }
       else if (k === KEYS.cats) { cats = val; renderTodos(); renderThanks(); }
       else if (k === KEYS.tabThemes) { tabThemes = val; applyHeaderStyle(); }
     };
