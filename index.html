@@ -1138,6 +1138,12 @@
       </div>
       <button type="button" id="header-color-reset" class="w-full py-2 bg-cream border border-borderSubtle rounded-full text-xs font-bold text-inkMuted">デフォルト色に戻す</button>
       <div class="pt-3 border-t border-borderSubtle space-y-2">
+        <div class="text-xs font-bold text-ink">コピペでバックアップ</div>
+        <textarea id="backup-text" rows="3" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-[11px]" placeholder="ここにバックアップが出ます／復元するときは貼り付け"></textarea>
+        <button type="button" id="backup-copy-btn" class="w-full py-2 bg-accentBlue text-white rounded-full text-xs font-bold">バックアップをコピー</button>
+        <button type="button" id="backup-restore-btn" class="w-full py-2 bg-cream border border-borderSubtle rounded-full text-xs font-bold text-inkMuted">貼り付けた内容から復元</button>
+      </div>
+      <div class="pt-3 border-t border-borderSubtle space-y-2">
         <div class="text-xs font-bold text-ink">クラウド同期 (Firebase)</div>
         <div id="fb-auth-status" class="text-[11px] text-inkMuted">未ログイン（この端末に保存中）</div>
         <button type="button" id="fb-login-btn" class="w-full py-2 bg-accentBlue text-white rounded-full text-xs font-bold">Googleでログインして同期</button>
@@ -3441,6 +3447,31 @@
       localStorage.setItem(KEYS.money, JSON.stringify(moneyPeriods));
     }
 
+    // コピペでのバックアップと復元
+    document.getElementById('backup-copy-btn').addEventListener('click', async () => {
+      const data = {};
+      Object.values(KEYS).forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
+      const box = document.getElementById('backup-text');
+      box.value = JSON.stringify(data);
+      box.select();
+      try { await navigator.clipboard.writeText(box.value); showToast('コピーしました'); }
+      catch { showToast('選択された文字をコピーしてください'); }
+    });
+    document.getElementById('backup-restore-btn').addEventListener('click', async () => {
+      let entries;
+      try {
+        const data = JSON.parse(document.getElementById('backup-text').value);
+        entries = Object.values(KEYS).filter(k => typeof data[k] === 'string').map(k => [k, data[k], JSON.parse(data[k])]);
+      } catch { entries = []; }
+      if (!entries.length) return showToast('バックアップの文字を貼り付けてください');
+      if (!confirm('今のデータを、貼り付けた内容で置き換えますか？')) return;
+      for (const [k, raw, val] of entries) {
+        localStorage.setItem(k, raw);
+        if (window.__fbSave) await window.__fbSave(k, val);
+      }
+      location.reload();
+    });
+
     // 初期描画
     applyHeaderStyle();
     renderHome();
@@ -3810,12 +3841,12 @@
     import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyC2MQMX3yucnt-BfTNx6-VI1OrRYl6AKKA",
+      authDomain: "daily-note-app-e2e65.firebaseapp.com",
+      projectId: "daily-note-app-e2e65",
+      storageBucket: "daily-note-app-e2e65.firebasestorage.app",
+      messagingSenderId: "1020148062771",
+      appId: "1:1020148062771:web:232f53fc0d9bb336c16146"
     };
 
     const statusEl = document.getElementById("fb-auth-status");
@@ -3839,15 +3870,31 @@
       };
 
       const syncFromCloud = async (uid) => {
+        const cloud = {};
+        try {
+          for (const k of Object.values(KEYS)) {
+            const snap = await getDoc(doc(db, "users", uid, "data", k));
+            if (snap.exists() && snap.data().value) cloud[k] = snap.data().value;
+          }
+        } catch (e) { console.error("Firebase load error:", e); showToast("クラウドを読み込めませんでした"); return; }
+
+        const differs = Object.keys(cloud).some(k => { const v = localStorage.getItem(k); return v !== null && v !== cloud[k]; });
+        // 中身が違うときは、勝手に上書きせず必ず確認する
+        if (differs && !confirm("クラウドとこの端末のデータが違います。\n\nOK：クラウドのデータを読み込む（この端末の内容は上書き）\nキャンセル：この端末のデータをクラウドに保存する")) {
+          for (const k of Object.values(KEYS)) {
+            const v = localStorage.getItem(k);
+            if (v !== null) await window.__fbSave(k, JSON.parse(v));
+          }
+          return;
+        }
         let updated = false;
         for (const k of Object.values(KEYS)) {
-          try {
-            const snap = await getDoc(doc(db, "users", uid, "data", k));
-            if (snap.exists() && snap.data().value) {
-              localStorage.setItem(k, snap.data().value);
-              updated = true;
-            }
-          } catch (e) { console.error("Firebase load error:", e); }
+          const old = localStorage.getItem(k);
+          if (cloud[k]) {
+            if (old !== cloud[k]) { localStorage.setItem(k, cloud[k]); updated = true; }
+          } else if (old !== null) {
+            await window.__fbSave(k, JSON.parse(old));
+          }
         }
         if (updated) location.reload();
       };
