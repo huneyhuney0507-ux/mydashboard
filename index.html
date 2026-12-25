@@ -449,6 +449,12 @@
       font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif !important;
       font-weight: 700 !important;
     }
+    body.has-custom-theme #app-header #header-title,
+    body.has-custom-theme #app-header #header-icon,
+    body.has-custom-theme nav.fixed .nav-btn:not(.is-active),
+    body.has-custom-theme nav.fixed .nav-btn:not(.is-active) * {
+      color: var(--theme-chrome-text) !important;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24">
@@ -1350,8 +1356,10 @@
 
       const dark = isDarkHex(theme.chrome);
       h.style.backgroundColor = theme.chrome;
-      title.style.color = saved ? theme.text : (dark ? '#FFFFFF' : '#1E4278');
-      iconWrap.style.color = saved ? theme.text : (dark ? '#FFFFFF' : '#1E4278');
+      title.style.color = dark ? '#FFFFFF' : '#1E4278';
+      iconWrap.style.color = dark ? '#FFFFFF' : '#1E4278';
+      // ヘッダーとナビの文字色は、テーマの文字色ではなく背景の濃さで決める
+      root.style.setProperty('--theme-chrome-text', dark ? '#FFFFFF' : '#1E4278');
       h.style.borderColor = dark ? 'rgba(255,255,255,0.22)' : '#2356A8';
 
       const navBtn = document.querySelector(`.nav-btn[data-tab="${currentTab}"] svg`);
