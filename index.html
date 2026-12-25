@@ -3341,6 +3341,41 @@
     };
     window.addMoneyRow = (section) => { const p = getMoneyPeriod(); p[section] = p[section] || []; p[section].push({ id: section.slice(0, 2) + '-' + Date.now(), name: '', amount: 0 }); moneyEditMode[section] = true; saveData(KEYS.money, moneyPeriods); renderMoney(); };
 
+    const saveMoney = () => saveData(KEYS.money, moneyPeriods);
+    window.updateMoneyRow = (section, id, key, value) => {
+      const row = (getMoneyPeriod()[section] || []).find(r => r.id === id);
+      if (!row) return;
+      row[key] = key === 'amount' ? parseNum(value) : value;
+      saveMoney(); updateMoneySummary();
+    };
+    window.deleteMoneyRow = (section, id) => {
+      const p = getMoneyPeriod();
+      p[section] = (p[section] || []).filter(r => r.id !== id);
+      saveMoney(); renderMoney();
+    };
+    [['money-goal-amount', 'goalAmount'], ['money-var-transport', 'transport'], ['money-var-starbucks', 'starbucks'], ['money-var-food', 'food']].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        getMoneyPeriod()[key] = parseNum(e.target.value);
+        saveMoney(); updateMoneySummary();
+      });
+    });
+    document.getElementById('money-period-select').addEventListener('change', (e) => { currentMoneyPeriodId = e.target.value; renderMoney(); });
+    document.getElementById('money-add-period-btn').addEventListener('click', () => {
+      const p = getMoneyPeriod(), now = new Date();
+      const blank = (rows) => (rows || []).map(r => ({ ...r, amount: 0 }));
+      const next = { id: 'mn-' + Date.now(), label: `${now.getMonth() + 1}/${now.getDate()}`, goalLabel: p.goalLabel || '', goalAmount: 0, transport: 0, starbucks: 0, food: 0, incomes: blank(p.incomes), fixed: blank(p.fixed), social: [] };
+      moneyPeriods.unshift(next);
+      currentMoneyPeriodId = next.id;
+      saveMoney(); renderMoney();
+    });
+    document.getElementById('money-del-period-btn').addEventListener('click', () => {
+      if (moneyPeriods.length < 2) return showToast('最後の1件は削除できません');
+      if (!confirm('この月のデータを削除しますか？')) return;
+      moneyPeriods = moneyPeriods.filter(x => x.id !== currentMoneyPeriodId);
+      currentMoneyPeriodId = moneyPeriods[0].id;
+      saveMoney(); renderMoney();
+    });
+
     // 初期描画
     applyHeaderStyle();
     renderHome();
