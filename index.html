@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>me</title>
+  <title>日常サポートノートアプリ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -750,7 +750,7 @@
           <div id="movie-media-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           <div class="text-[10px] font-bold text-inkMuted">ジャンル</div>
           <div id="movie-genre-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-          <div class="text-right"><button type="button" id="movie-filter-clear" class="text-xs font-bold text-terracotta">クリア</button></div>
+          <div class="flex items-center justify-end gap-1.5"><button type="button" onclick="openCatModal('movieMedia')" class="px-2 py-1 whitespace-nowrap bg-terracottaLight text-terracotta rounded-full text-xs font-bold">✎ タイプを編集</button><button type="button" onclick="openCatModal('movieGenre')" class="px-2 py-1 whitespace-nowrap bg-terracottaLight text-terracotta rounded-full text-xs font-bold">✎ ジャンルを編集</button><button type="button" id="movie-filter-clear" class="shrink-0 whitespace-nowrap pl-1 text-xs font-bold text-terracotta">クリア</button></div>
         </div>
       </details>
 
@@ -814,7 +814,7 @@
           <div id="book-type-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           <div class="text-[10px] font-bold text-inkMuted">ジャンル</div>
           <div id="book-genre-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-          <div class="text-right"><button type="button" id="book-filter-clear" class="text-xs font-bold text-terracotta">クリア</button></div>
+          <div class="flex items-center justify-end gap-1.5"><button type="button" onclick="openCatModal('bookType')" class="px-2 py-1 whitespace-nowrap bg-terracottaLight text-terracotta rounded-full text-xs font-bold">✎ 種類を編集</button><button type="button" onclick="openCatModal('bookGenre')" class="px-2 py-1 whitespace-nowrap bg-terracottaLight text-terracotta rounded-full text-xs font-bold">✎ ジャンルを編集</button><button type="button" id="book-filter-clear" class="shrink-0 whitespace-nowrap pl-1 text-xs font-bold text-terracotta">クリア</button></div>
         </div>
       </details>
 
@@ -895,6 +895,7 @@
           <div id="wish-preview-status" class="text-[11px] text-inkMuted truncate">取得しました</div>
         </div>
         <input type="url" id="wish-image" placeholder="画像URLを直接貼ることもできます（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta">
+        <input type="text" id="wish-brand" placeholder="ブランド（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta">
         <input type="text" id="wish-title" required placeholder="商品名・タイトル" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta">
         <div class="grid grid-cols-2 gap-2">
           <select id="wish-priority" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
@@ -1502,6 +1503,10 @@
       todo: ['課題', '事務', 'バケットリスト', '日常'],
       thanks: ['人', '自分', '日常', 'ラッキー'],
       place: ['カフェ', 'レストラン', 'レジャー', 'その他'],
+      movieMedia: ['映画', 'ドラマ', 'アニメ', 'YouTube', 'ドキュメンタリー', 'その他'],
+      movieGenre: ['ドラマ・ヒューマン', 'コメディ', 'ホラー・スリラー', 'SF・ファンタジー', '日常・vlog', 'その他'],
+      bookType: ['小説', 'ビジネス・実用', 'エッセイ', 'マンガ', '新書・教養', '雑誌'],
+      bookGenre: ['心理・自己啓発', 'ミステリー・推理', '日常・ヒューマン', 'SF・ファンタジー', 'ホラー', 'その他'],
     };
     let cats = loadData(KEYS.cats, DEFAULT_CATS);
     // Winsの初期カテゴリーを入れるのは1回だけ（削除したものが戻らないように）
@@ -1512,21 +1517,91 @@
     }
     const getCats = (type) => cats[type] || DEFAULT_CATS[type] || [];
     let editingCatType = 'todo';
+    const SPOT_COLORS = ['#E58F7B', '#F2C14E', '#8BBF9F', '#7FA8D9', '#B39DDB', '#F0A6C0'];
+    const spotColor = (c) => cats.placeColors?.[c] || SPOT_COLORS[Math.max(0, getCats('place').indexOf(c)) % SPOT_COLORS.length];
+    const spotStyle = (c) => `background:${spotColor(c)};color:#FFFFFF`;
+    window.setSpotColor = (i, color) => {
+      cats.placeColors = { ...cats.placeColors, [getCats('place')[i]]: color };
+      saveData(KEYS.cats, cats);
+      renderPlaces();
+    };
 
     const renderCatModal = () => {
       const list = document.getElementById('cat-modal-list');
       list.innerHTML = getCats(editingCatType).map((c, i) => `
-        <div class="flex items-center justify-between px-3 py-1.5 bg-cream rounded-xl text-xs">
-          <span>${escapeHtml(c)}</span>
+        <div data-cat-row="${i}" class="flex items-center gap-2 px-3 py-1.5 bg-cream rounded-xl text-xs">
+          <span data-handle role="button" aria-label="ドラッグして並び替え" class="shrink-0 text-inkMuted" style="touch-action:none;cursor:grab;padding:6px 4px;user-select:none;-webkit-user-select:none"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 3h10M2 7h10M2 11h10"/></svg></span>
+          <span class="flex-1 min-w-0">${escapeHtml(c)}</span>
           <span class="flex gap-3 shrink-0">
             ${editingCatType === 'thanks' ? `<button type="button" onclick="cycleWinColor(${i})" aria-label="色を変える" class="w-4 h-4 rounded-full self-center" style="background:${WIN_PALETTE[colorIndex(c)].deep}"></button>` : ''}
+            ${editingCatType === 'place' ? `<input type="color" value="${spotColor(c)}" onchange="setSpotColor(${i}, this.value)" aria-label="色を選ぶ" class="self-center cursor-pointer" style="width:28px;height:20px;padding:0;border:0;background:transparent">` : ''}
             ${editingCatType !== 'todo' ? `<button type="button" onclick="renameCat(${i})" class="text-accentBlue font-bold">名前変更</button>` : ''}
             <button type="button" onclick="deleteCat(getCats('${editingCatType}')[${i}])" class="text-rose-500 font-bold">削除</button>
           </span>
         </div>
       `).join('');
     };
+    // ☰をつかんでカテゴリーの順番を入れ替える
+    const catList = document.getElementById('cat-modal-list');
+    catList.addEventListener('pointerdown', (e) => {
+      const handle = e.target.closest('[data-handle]');
+      if (!handle || e.button > 0) return;
+      e.preventDefault();
+      const row = handle.closest('[data-cat-row]');
+      row.style.opacity = '0.6';
+      const move = (ev) => {
+        const box = catList.getBoundingClientRect();
+        if (ev.clientY < box.top + 20) catList.scrollTop -= 8;
+        else if (ev.clientY > box.bottom - 20) catList.scrollTop += 8;
+        const next = [...catList.children].filter(el => el !== row).find(el => {
+          const r = el.getBoundingClientRect();
+          return ev.clientY < r.top + r.height / 2;
+        });
+        if ((next || null) !== row.nextElementSibling) catList.insertBefore(row, next || null);
+      };
+      const end = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        const names = getCats(editingCatType);
+        // Spotsの自動の色は順番で決まるので、入れ替える前に固定する
+        if (editingCatType === 'place') cats.placeColors = Object.fromEntries(names.map(c => [c, spotColor(c)]));
+        cats[editingCatType] = [...catList.children].map(el => names[Number(el.dataset.catRow)]);
+        saveData(KEYS.cats, cats);
+        renderCatModal();
+        if (editingCatType === 'todo') renderTodos();
+        if (editingCatType === 'thanks') renderThanks();
+        if (editingCatType === 'place') renderPlaces();
+        refreshMediaCats(editingCatType);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+    });
     window.getCats = getCats;
+    // Watch・Readの分類：[フォームの選択欄, データの項目名]
+    const MEDIA_CATS = { movieMedia: ['movie-media', 'media'], movieGenre: ['movie-genre', 'genre'], bookType: ['book-type', 'type'], bookGenre: ['book-genre', 'genre'] };
+    const fillCatSelect = (type, value) => {
+      const sel = document.getElementById(MEDIA_CATS[type][0]);
+      const keep = value ?? sel.value;
+      const names = [...getCats(type)];
+      if (value && !names.includes(value)) names.push(value);
+      sel.innerHTML = names.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (names.includes(keep)) sel.value = keep;
+    };
+    const refreshMediaCats = (type) => {
+      if (!MEDIA_CATS[type]) return;
+      fillCatSelect(type);
+      if (type.startsWith('movie')) {
+        if (mvMedia !== 'all' && !getCats('movieMedia').includes(mvMedia)) mvMedia = 'all';
+        if (mvGenre !== 'all' && !getCats('movieGenre').includes(mvGenre)) mvGenre = 'all';
+        renderMovies();
+      } else {
+        if (bkType !== 'all' && !getCats('bookType').includes(bkType)) bkType = 'all';
+        if (bkGenre !== 'all' && !getCats('bookGenre').includes(bkGenre)) bkGenre = 'all';
+        renderBooks();
+      }
+    };
     window.cycleWinColor = (i) => {
       const c = getCats('thanks')[i];
       setColorIndex(c, (colorIndex(c) + 1) % WIN_PALETTE.length);
@@ -1540,6 +1615,22 @@
       const name = (window.prompt('新しいカテゴリー名', old) || '').trim();
       if (!name || name === old) return;
       if (type === 'thanks') setColorIndex(name, colorIndex(old));
+      if (type === 'place') cats.placeColors = { ...cats.placeColors, [name]: spotColor(old) };
+      if (MEDIA_CATS[type]) {
+        const field = MEDIA_CATS[type][1];
+        cats[type] = [...new Set(getCats(type).map(c => c === old ? name : c))];
+        saveData(KEYS.cats, cats);
+        const swap = (x) => x[field] === old ? { ...x, [field]: name } : x;
+        if (type.startsWith('movie')) { movies = movies.map(swap); saveData(KEYS.movies, movies); }
+        else { books = books.map(swap); saveData(KEYS.books, books); }
+        if (mvMedia === old && type === 'movieMedia') mvMedia = name;
+        if (mvGenre === old && type === 'movieGenre') mvGenre = name;
+        if (bkType === old && type === 'bookType') bkType = name;
+        if (bkGenre === old && type === 'bookGenre') bkGenre = name;
+        renderCatModal();
+        refreshMediaCats(type);
+        return;
+      }
       cats[type] = [...new Set(getCats(type).map(c => c === old ? name : c))];
       saveData(KEYS.cats, cats);
       // 登録済みのデータと、選択中の状態も新しい名前にそろえる
@@ -1570,6 +1661,7 @@
       if (editingCatType === 'todo') renderTodos();
       if (editingCatType === 'thanks') renderThanks();
       if (editingCatType === 'place') renderPlaces();
+      refreshMediaCats(editingCatType);
     };
     document.getElementById('cat-modal-close').addEventListener('click', () => document.getElementById('cat-modal').classList.add('hidden'));
     document.getElementById('cat-modal-add').addEventListener('click', () => {
@@ -1586,6 +1678,7 @@
       if (editingCatType === 'todo') renderTodos();
       if (editingCatType === 'thanks') renderThanks();
       if (editingCatType === 'place') renderPlaces();
+      refreshMediaCats(editingCatType);
     });
 
     // 0. Home タブ
@@ -2453,8 +2546,6 @@
       return { title, image };
     };
 
-    const MOVIE_MEDIAS = ['all', '映画', 'ドラマ', 'アニメ', 'YouTube', 'ドキュメンタリー', 'その他'];
-    const MOVIE_GENRES = ['all', 'ドラマ・ヒューマン', 'コメディ', 'ホラー・スリラー', 'SF・ファンタジー', '日常・vlog', 'その他'];
     let movies = loadData(KEYS.movies, []);
     let mvStatus = 'all', mvMedia = 'all', mvGenre = 'all';
 
@@ -2463,11 +2554,11 @@
         const active = b.dataset.ms === mvStatus;
         b.className = `ms-btn px-3 py-1 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-terracotta text-white' : 'bg-cream text-inkMuted'}`;
       });
-      document.getElementById('movie-media-filters').innerHTML = MOVIE_MEDIAS.map(o => `
-        <button type="button" onclick="setMvMedia('${o}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${mvMedia === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : o}</button>
+      document.getElementById('movie-media-filters').innerHTML = ['all', ...getCats('movieMedia')].map(o => `
+        <button type="button" data-v="${escapeHtml(o)}" onclick="setMvMedia(this.dataset.v)" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${mvMedia === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : escapeHtml(o)}</button>
       `).join('');
-      document.getElementById('movie-genre-filters').innerHTML = MOVIE_GENRES.map(o => `
-        <button type="button" onclick="setMvGenre('${o}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${mvGenre === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : o}</button>
+      document.getElementById('movie-genre-filters').innerHTML = ['all', ...getCats('movieGenre')].map(o => `
+        <button type="button" data-v="${escapeHtml(o)}" onclick="setMvGenre(this.dataset.v)" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${mvGenre === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : escapeHtml(o)}</button>
       `).join('');
       const items = movies.filter(x => (mvStatus === 'all' || x.status === mvStatus) && (mvMedia === 'all' || x.media === mvMedia) && (mvGenre === 'all' || x.genre === mvGenre));
       document.getElementById('movie-count').textContent = `${items.length} 件`;
@@ -2512,8 +2603,8 @@
       document.getElementById('movie-title').value = x.title || '';
       document.getElementById('movie-url').value = x.url || '';
       document.getElementById('movie-image').value = x.image || '';
-      document.getElementById('movie-media').value = x.media || '映画';
-      document.getElementById('movie-genre').value = x.genre || 'ドラマ・ヒューマン';
+      fillCatSelect('movieMedia', x.media || getCats('movieMedia')[0]);
+      fillCatSelect('movieGenre', x.genre || getCats('movieGenre')[0]);
       document.getElementById('movie-release').value = x.release || 'streaming';
       document.getElementById('movie-status').value = x.status || 'want';
       document.getElementById('movie-memo').value = x.memo || '';
@@ -2610,8 +2701,6 @@
     });
 
     // 5. Read (本) タブ
-    const BOOK_TYPES = ['all', '小説', 'ビジネス・実用', 'エッセイ', 'マンガ', '新書・教養', '雑誌'];
-    const BOOK_GENRES = ['all', '心理・自己啓発', 'ミステリー・推理', '日常・ヒューマン', 'SF・ファンタジー', 'ホラー', 'その他'];
     let books = loadData(KEYS.books, []);
     let bkStatus = 'all', bkType = 'all', bkGenre = 'all';
     let activeBookDetailId = null;
@@ -2643,11 +2732,11 @@
         const active = b.dataset.bs === bkStatus;
         b.className = `bs-btn px-3 py-1 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-terracotta text-white' : 'bg-cream text-inkMuted'}`;
       });
-      document.getElementById('book-type-filters').innerHTML = BOOK_TYPES.map(o => `
-        <button type="button" onclick="setBkType('${o}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${bkType === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : o}</button>
+      document.getElementById('book-type-filters').innerHTML = ['all', ...getCats('bookType')].map(o => `
+        <button type="button" data-v="${escapeHtml(o)}" onclick="setBkType(this.dataset.v)" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${bkType === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : escapeHtml(o)}</button>
       `).join('');
-      document.getElementById('book-genre-filters').innerHTML = BOOK_GENRES.map(o => `
-        <button type="button" onclick="setBkGenre('${o}')" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${bkGenre === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : o}</button>
+      document.getElementById('book-genre-filters').innerHTML = ['all', ...getCats('bookGenre')].map(o => `
+        <button type="button" data-v="${escapeHtml(o)}" onclick="setBkGenre(this.dataset.v)" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${bkGenre === o ? 'bg-accentBlue text-white' : 'bg-cream text-inkMuted'}">${o === 'all' ? 'すべて' : escapeHtml(o)}</button>
       `).join('');
       const items = books.filter(x => (bkStatus === 'all' || x.status === bkStatus) && (bkType === 'all' || x.type === bkType) && (bkGenre === 'all' || x.genre === bkGenre));
       document.getElementById('book-count').textContent = `${items.length} 冊`;
@@ -2746,8 +2835,8 @@
       document.getElementById('book-author').value = x.author || '';
       document.getElementById('book-url').value = x.url || '';
       document.getElementById('book-image').value = x.image || '';
-      document.getElementById('book-type').value = x.type || '小説';
-      document.getElementById('book-genre').value = x.genre || '心理・自己啓発';
+      fillCatSelect('bookType', x.type || getCats('bookType')[0]);
+      fillCatSelect('bookGenre', x.genre || getCats('bookGenre')[0]);
       document.getElementById('book-status').value = x.status || 'want';
       document.getElementById('book-memo').value = x.memo || '';
       const wrap = document.getElementById('book-preview-wrap');
@@ -2844,7 +2933,7 @@
       const names = getCats('place');
       if (placeFilter !== 'all' && !names.includes(placeFilter)) placeFilter = 'all';
       document.getElementById('place-filters').innerHTML = ['all', ...names].map((c, i) => `
-        <button type="button" onclick="setPlaceFilter(${i})" aria-pressed="${placeFilter === c}" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${placeFilter === c ? 'bg-terracotta text-white' : 'bg-card text-inkMuted'}">${c === 'all' ? 'すべて' : escapeHtml(c)}</button>
+        <button type="button" onclick="setPlaceFilter(${i})" aria-pressed="${placeFilter === c}" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${c !== 'all' ? '' : placeFilter === c ? 'bg-terracotta text-white' : 'bg-card text-inkMuted'}" style="${c === 'all' ? '' : spotStyle(c) + (placeFilter === c ? ';box-shadow:inset 0 0 0 2px currentColor' : placeFilter === 'all' ? '' : ';opacity:.45')}">${c === 'all' ? 'すべて' : escapeHtml(c)}</button>
       `).join('');
       const sel = document.getElementById('place-cat');
       const chosen = sel.value;
@@ -2855,7 +2944,7 @@
         const gmap = p.gmapUrl || (p.lat && p.lng ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`);
         return `<div data-sort-id="${p.id}" class="bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start justify-between gap-2">
           <div class="space-y-1 min-w-0">
-            ${p.cat ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta">${escapeHtml(p.cat)}</span>` : ''}
+            ${p.cat ? `<button type="button" onclick="setPlaceFilter(${names.indexOf(p.cat) + 1})" class="text-[10px] font-bold px-2.5 py-1 rounded-full" style="${spotStyle(p.cat)}">${escapeHtml(p.cat)}</button>` : ''}
             <div class="text-sm font-bold text-ink">${escapeHtml(p.name)}</div>
             ${p.memo ? `<div class="text-xs text-inkMuted">${escapeHtml(p.memo)}</div>` : ''}
             <div class="flex flex-wrap gap-2 pt-0.5 text-[11px]">
@@ -3120,20 +3209,21 @@
       wishListEl.innerHTML = items.map(w => {
         const pm = WISH_PRIO_META[w.priority] || WISH_PRIO_META.mid;
         return `
-          <div data-sort-id="${w.id}" class="bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start gap-3">
+          <div data-sort-id="${w.id}" onclick="openWishPopup('${w.id}')" class="cursor-pointer bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start gap-3">
             ${w.image ? `<img src="${escapeHtml(w.image)}" alt="" onerror="this.style.display='none'" class="w-16 h-16 rounded-xl object-cover bg-cream border border-borderSubtle shrink-0">` : `<div class="w-16 h-16 rounded-xl bg-cream border border-borderSubtle flex items-center justify-center text-inkMuted text-xs shrink-0">NO IMG</div>`}
             <div class="flex-1 min-w-0 space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pm.cls}">優先度：${pm.label}</span>
                 ${w.price ? `<span class="text-xs font-bold text-terracotta font-tabular">¥${Number(w.price).toLocaleString('ja-JP')}</span>` : ''}
               </div>
+              ${w.brand ? `<div class="text-[10px] font-bold text-inkMuted truncate">${escapeHtml(w.brand)}</div>` : ''}
               <div class="text-sm font-bold text-ink truncate">${escapeHtml(w.title)}</div>
               ${w.memo ? `<div class="text-xs text-inkMuted">${escapeHtml(w.memo)}</div>` : ''}
-              ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" class="text-[11px] text-accentBlue underline inline-block">リンクを開く</a>` : ''}
+              ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" onclick="event.stopPropagation()" class="text-[11px] text-accentBlue underline inline-block">リンクを開く</a>` : ''}
             </div>
             <div class="flex flex-col gap-1.5 shrink-0 text-xs items-end">
-              <button type="button" onclick="editWish('${w.id}')" class="text-accentBlue font-bold">編集</button>
-              <button type="button" onclick="deleteWish('${w.id}')" class="text-inkMuted">削除</button>
+              <button type="button" onclick="event.stopPropagation(); editWish('${w.id}')" class="text-accentBlue font-bold">編集</button>
+              <button type="button" onclick="event.stopPropagation(); deleteWish('${w.id}')" class="text-inkMuted">削除</button>
             </div>
           </div>
         `;
@@ -3145,6 +3235,7 @@
       if (!w) return;
       document.getElementById('wish-id').value = w.id;
       document.getElementById('wish-title').value = w.title || '';
+      document.getElementById('wish-brand').value = w.brand || '';
       document.getElementById('wish-url').value = w.url || '';
       document.getElementById('wish-image').value = w.image || '';
       document.getElementById('wish-priority').value = w.priority || 'mid';
@@ -3212,6 +3303,7 @@
       const obj = {
         id: editId || 'ws-' + Date.now(),
         title: document.getElementById('wish-title').value.trim(),
+        brand: document.getElementById('wish-brand').value.trim(),
         url: document.getElementById('wish-url').value.trim(),
         image: document.getElementById('wish-image').value.trim(),
         priority: document.getElementById('wish-priority').value,
@@ -3559,6 +3651,53 @@
       mediaPopup.classList.remove('hidden');
     };
     mediaPopup.addEventListener('click', (e) => { if (e.target === mediaPopup) closeMediaPopup(); });
+
+    // Wishのポップアップ
+    window.openWishPopup = (id) => {
+      const w = wishes.find(i => i.id === id);
+      if (!w) return;
+      const row = (label, value) => value ? `<div style="display:grid;grid-template-columns:4.5rem 1fr;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dotted color-mix(in srgb, currentColor 35%, transparent)"><dt class="text-[10px] font-bold text-inkMuted">${label}</dt><dd class="text-xs font-bold text-ink">${value}</dd></div>` : '';
+      const sheet = mediaPopup.querySelector('.sheet');
+      sheet.innerHTML = `
+        <div class="text-ink" style="padding:16px">
+          <div class="flex justify-end"><button type="button" data-act="close" class="text-2xl leading-none text-inkMuted" aria-label="閉じる">×</button></div>
+          <div style="margin:10px 0;border:1px solid currentColor;border-radius:10px;padding:14px;min-height:9rem;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(color-mix(in srgb, currentColor 18%, transparent) 1px, transparent 1px);background-size:10px 10px">
+            ${w.image ? `<img src="${escapeHtml(w.image)}" alt="" onerror="this.remove()" style="max-width:75%;max-height:14rem;border:4px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.2)">` : `<span class="text-xs text-inkMuted">NO IMAGE</span>`}
+          </div>
+          ${w.brand ? `<div class="text-[11px] font-bold tracking-widest text-center text-inkMuted mb-1">${escapeHtml(w.brand)}</div>` : ''}
+          <h3 class="text-base font-bold leading-snug text-center" style="border-top:2px solid currentColor;border-bottom:2px solid currentColor;padding:7px 0">${escapeHtml(w.title)}</h3>
+          <dl style="margin:6px 0 10px">
+            ${row('価格', w.price ? `¥${Number(w.price).toLocaleString('ja-JP')}` : '')}
+            ${row('優先度', `<span class="flex gap-1">${[['high', '高'], ['mid', '中'], ['low', '低']].map(([v, t]) => `<button type="button" data-prio="${v}" class="px-3 py-1 rounded-md text-[11px] font-bold ${(w.priority || 'mid') === v ? 'bg-terracotta text-white' : 'bg-cream text-inkMuted'}">${t}</button>`).join('')}</span>`)}
+          </dl>
+          <div class="bg-cream rounded-lg p-3">
+            <div class="text-[10px] font-bold text-inkMuted mb-1">メモ</div>
+            <p class="text-xs leading-relaxed whitespace-pre-wrap">${escapeHtml(w.memo || 'まだメモがありません')}</p>
+          </div>
+          ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener" class="block text-center mt-3 py-2 rounded-full bg-accentBlue text-white text-xs font-bold">商品ページを開く</a>` : ''}
+          <div class="flex gap-2 mt-2">
+            <button type="button" data-act="edit" class="flex-1 py-2 bg-cream border border-borderSubtle text-accentBlue rounded-full text-xs font-bold">編集</button>
+            <button type="button" data-act="delete" class="flex-1 py-2 bg-cream border border-borderSubtle text-rose-500 rounded-full text-xs font-bold">削除</button>
+          </div>
+        </div>`;
+      sheet.onclick = (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.prio) {
+          w.priority = b.dataset.prio;
+          saveData(KEYS.wishes, wishes); renderWishes();
+          return openWishPopup(id);
+        }
+        if (b.dataset.act === 'delete' && !confirm(`「${w.title}」を削除しますか？`)) return;
+        closeMediaPopup();
+        if (b.dataset.act === 'edit') editWish(id);
+        if (b.dataset.act === 'delete') deleteWish(id);
+      };
+      mediaPopup.classList.remove('hidden');
+    };
+
+    Object.keys(MEDIA_CATS).forEach(t => fillCatSelect(t));
+    renderMovies(); renderBooks();
 
     // 初期描画
     applyHeaderStyle();
