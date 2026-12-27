@@ -3202,10 +3202,10 @@
           <div data-sort-id="${w.id}" onclick="openWishPopup('${w.id}')" class="cursor-pointer bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-center gap-3">
             ${w.image ? `<img src="${escapeHtml(w.image)}" alt="" onerror="this.style.display='none'" class="w-20 h-20 rounded-xl object-cover bg-cream border border-borderSubtle shrink-0">` : `<div class="w-20 h-20 rounded-xl bg-cream border border-borderSubtle flex items-center justify-center text-inkMuted text-xs shrink-0">NO IMG</div>`}
             <div class="flex-1 min-w-0 space-y-1 text-ink">
-              ${w.brand ? `<div class="text-[11px] font-bold truncate" style="opacity:.7">${escapeHtml(w.brand)}</div>` : ''}
-              <div class="text-sm font-bold truncate">${escapeHtml(w.title)}</div>
-              ${w.memo ? `<div class="text-xs font-bold truncate" style="opacity:.6">${escapeHtml(w.memo)}</div>` : ''}
-              ${w.price ? `<div class="text-base font-bold text-terracotta font-tabular">¥${Number(w.price).toLocaleString('ja-JP')}</div>` : ''}
+              ${w.brand ? `<div class="font-bold truncate" style="font-size:9.7px;opacity:.7">${escapeHtml(w.brand)}</div>` : ''}
+              <div class="font-bold truncate" style="font-size:11.2px">${escapeHtml(w.title)}</div>
+              ${w.memo ? `<div class="font-bold truncate" style="font-size:9.6px;opacity:.6">${escapeHtml(w.memo)}</div>` : ''}
+              ${w.price ? `<div class="font-bold text-terracotta font-tabular" style="font-size:12.8px">¥${Number(w.price).toLocaleString('ja-JP')}</div>` : ''}
             </div>
             ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="shrink-0 self-end text-accentBlue p-1" aria-label="商品ページを開く"><svg class="w-5 h-5" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 5H5v14h14v-6M14 4h6v6M20 4l-9 9"/></svg></a>` : ''}
           </div>
