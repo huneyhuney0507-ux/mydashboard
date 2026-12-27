@@ -898,11 +898,9 @@
         <input type="text" id="wish-brand" placeholder="ブランド（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta">
         <input type="text" id="wish-title" required placeholder="商品名・タイトル" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-sm focus:outline-none focus:border-terracotta">
         <div class="grid grid-cols-2 gap-2">
-          <select id="wish-priority" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs">
-            <option value="high">優先度：高</option>
-            <option value="mid" selected>優先度：中</option>
-            <option value="low">優先度：低</option>
-          </select>
+          <label class="col-span-2 block text-xs font-bold text-inkMuted">欲しい度 <span id="wish-want-value">50</span>
+            <input type="range" id="wish-want" min="0" max="100" value="50" oninput="document.getElementById('wish-want-value').textContent = this.value" class="w-full" style="accent-color:var(--theme-accent1)">
+          </label>
           <input type="text" inputmode="numeric" data-money id="wish-price" placeholder="価格（¥）" class="px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs font-tabular focus:outline-none focus:border-terracotta">
         </div>
         <textarea id="wish-memo" rows="2" placeholder="メモ・買う理由など（任意）" class="w-full px-3 py-2 bg-cream border border-borderSubtle rounded-xl text-xs focus:outline-none focus:border-terracotta"></textarea>
@@ -910,12 +908,6 @@
       </form>
 
       <div class="flex items-center justify-between gap-2">
-        <div id="wish-priority-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-wp="all" class="wp-btn px-3 py-1 rounded-full text-xs font-bold bg-terracotta text-white">すべて</button>
-          <button type="button" data-wp="high" class="wp-btn px-3 py-1 rounded-full text-xs font-bold bg-card text-inkMuted">高</button>
-          <button type="button" data-wp="mid" class="wp-btn px-3 py-1 rounded-full text-xs font-bold bg-card text-inkMuted">中</button>
-          <button type="button" data-wp="low" class="wp-btn px-3 py-1 rounded-full text-xs font-bold bg-card text-inkMuted">低</button>
-        </div>
         <span id="wish-count" class="text-xs text-inkMuted shrink-0">0 件</span>
       </div>
 
@@ -3197,38 +3189,28 @@
       low: { label: '低', order: 2, cls: 'bg-cream text-inkMuted' },
     };
 
+    // 以前の「高・中・低」は数値に読み替える
+    const wantOf = (w) => w.want ?? ({ high: 80, mid: 50, low: 20 }[w.priority] ?? 50);
+    document.getElementById('wish-form').addEventListener('reset', () => { document.getElementById('wish-want-value').textContent = '50'; });
     const renderWishes = () => {
-      document.querySelectorAll('.wp-btn').forEach(b => {
-        const active = b.dataset.wp === wishPriorityFilter;
-        b.className = `wp-btn px-3 py-1 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-terracotta text-white' : 'bg-card text-inkMuted'}`;
-      });
-      const items = wishes
-        .filter(w => wishPriorityFilter === 'all' || w.priority === wishPriorityFilter);
+      // 欲しい度の高い順
+      const items = [...wishes].sort((a, b) => wantOf(b) - wantOf(a));
       document.getElementById('wish-count').textContent = `${items.length} 件`;
       const wishListEl = document.getElementById('wish-list');
       wishListEl.innerHTML = items.map(w => {
-        const pm = WISH_PRIO_META[w.priority] || WISH_PRIO_META.mid;
         return `
-          <div data-sort-id="${w.id}" onclick="openWishPopup('${w.id}')" class="cursor-pointer bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start gap-3">
-            ${w.image ? `<img src="${escapeHtml(w.image)}" alt="" onerror="this.style.display='none'" class="w-16 h-16 rounded-xl object-cover bg-cream border border-borderSubtle shrink-0">` : `<div class="w-16 h-16 rounded-xl bg-cream border border-borderSubtle flex items-center justify-center text-inkMuted text-xs shrink-0">NO IMG</div>`}
-            <div class="flex-1 min-w-0 space-y-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pm.cls}">優先度：${pm.label}</span>
-                ${w.price ? `<span class="text-xs font-bold text-terracotta font-tabular">¥${Number(w.price).toLocaleString('ja-JP')}</span>` : ''}
-              </div>
-              ${w.brand ? `<div class="text-[10px] font-bold text-inkMuted truncate">${escapeHtml(w.brand)}</div>` : ''}
-              <div class="text-sm font-bold text-ink truncate">${escapeHtml(w.title)}</div>
-              ${w.memo ? `<div class="text-xs text-inkMuted">${escapeHtml(w.memo)}</div>` : ''}
-              ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" onclick="event.stopPropagation()" class="text-[11px] text-accentBlue underline inline-block">リンクを開く</a>` : ''}
+          <div data-sort-id="${w.id}" onclick="openWishPopup('${w.id}')" class="cursor-pointer bg-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-center gap-3">
+            ${w.image ? `<img src="${escapeHtml(w.image)}" alt="" onerror="this.style.display='none'" class="w-20 h-20 rounded-xl object-cover bg-cream border border-borderSubtle shrink-0">` : `<div class="w-20 h-20 rounded-xl bg-cream border border-borderSubtle flex items-center justify-center text-inkMuted text-xs shrink-0">NO IMG</div>`}
+            <div class="flex-1 min-w-0 space-y-1 text-ink">
+              ${w.brand ? `<div class="text-[11px] font-bold truncate" style="opacity:.7">${escapeHtml(w.brand)}</div>` : ''}
+              <div class="text-sm font-bold truncate">${escapeHtml(w.title)}</div>
+              ${w.memo ? `<div class="text-xs font-bold truncate" style="opacity:.6">${escapeHtml(w.memo)}</div>` : ''}
+              ${w.price ? `<div class="text-base font-bold text-terracotta font-tabular">¥${Number(w.price).toLocaleString('ja-JP')}</div>` : ''}
             </div>
-            <div class="flex flex-col gap-1.5 shrink-0 text-xs items-end">
-              <button type="button" onclick="event.stopPropagation(); editWish('${w.id}')" class="text-accentBlue font-bold">編集</button>
-              <button type="button" onclick="event.stopPropagation(); deleteWish('${w.id}')" class="text-inkMuted">削除</button>
-            </div>
+            ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="shrink-0 self-end text-accentBlue p-1" aria-label="商品ページを開く"><svg class="w-5 h-5" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 5H5v14h14v-6M14 4h6v6M20 4l-9 9"/></svg></a>` : ''}
           </div>
         `;
       }).join('') || `<div class="text-center text-xs text-inkMuted py-8">ほしい物はまだありません</div>`;
-      enableDragSort(wishListEl, () => wishes, (a) => { wishes = a; }, KEYS.wishes, renderWishes);
     };
     window.editWish = (id) => {
       const w = wishes.find(x => x.id === id);
@@ -3238,7 +3220,8 @@
       document.getElementById('wish-brand').value = w.brand || '';
       document.getElementById('wish-url').value = w.url || '';
       document.getElementById('wish-image').value = w.image || '';
-      document.getElementById('wish-priority').value = w.priority || 'mid';
+      document.getElementById('wish-want').value = wantOf(w);
+      document.getElementById('wish-want-value').textContent = wantOf(w);
       document.getElementById('wish-price').value = w.price ? fmtNum(w.price) : '';
       document.getElementById('wish-memo').value = w.memo || '';
       const wrap = document.getElementById('wish-preview-wrap');
@@ -3255,7 +3238,6 @@
       document.getElementById('wish-title').focus();
     };
     window.deleteWish = (id) => { wishes = wishes.filter(x => x.id !== id); saveData(KEYS.wishes, wishes); renderWishes(); };
-    document.querySelectorAll('.wp-btn').forEach(b => b.addEventListener('click', () => { wishPriorityFilter = b.dataset.wp; renderWishes(); }));
     document.getElementById('wish-form-close').addEventListener('click', () => {
       document.getElementById('wish-form').reset();
       document.getElementById('wish-id').value = '';
@@ -3306,7 +3288,7 @@
         brand: document.getElementById('wish-brand').value.trim(),
         url: document.getElementById('wish-url').value.trim(),
         image: document.getElementById('wish-image').value.trim(),
-        priority: document.getElementById('wish-priority').value,
+        want: Number(document.getElementById('wish-want').value),
         price: parseNum(document.getElementById('wish-price').value),
         memo: document.getElementById('wish-memo').value.trim(),
       };
@@ -3668,7 +3650,7 @@
           <h3 class="text-base font-bold leading-snug text-center" style="border-top:2px solid currentColor;border-bottom:2px solid currentColor;padding:7px 0">${escapeHtml(w.title)}</h3>
           <dl style="margin:6px 0 10px">
             ${row('価格', w.price ? `¥${Number(w.price).toLocaleString('ja-JP')}` : '')}
-            ${row('優先度', `<span class="flex gap-1">${[['high', '高'], ['mid', '中'], ['low', '低']].map(([v, t]) => `<button type="button" data-prio="${v}" class="px-3 py-1 rounded-md text-[11px] font-bold ${(w.priority || 'mid') === v ? 'bg-terracotta text-white' : 'bg-cream text-inkMuted'}">${t}</button>`).join('')}</span>`)}
+            ${row('欲しい度', `<span class="flex items-center gap-2"><span style="flex:1;height:8px;border-radius:9px;overflow:hidden;background:color-mix(in srgb, currentColor 16%, transparent)"><span style="display:block;height:100%;width:${wantOf(w)}%;background:var(--theme-accent1)"></span></span>${wantOf(w)}</span>`)}
           </dl>
           <div class="bg-cream rounded-lg p-3">
             <div class="text-[10px] font-bold text-inkMuted mb-1">メモ</div>
@@ -3683,11 +3665,6 @@
       sheet.onclick = (e) => {
         const b = e.target.closest('button');
         if (!b) return;
-        if (b.dataset.prio) {
-          w.priority = b.dataset.prio;
-          saveData(KEYS.wishes, wishes); renderWishes();
-          return openWishPopup(id);
-        }
         if (b.dataset.act === 'delete' && !confirm(`「${w.title}」を削除しますか？`)) return;
         closeMediaPopup();
         if (b.dataset.act === 'edit') editWish(id);
