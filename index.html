@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>me</title>
+  <title>日常サポートノートアプリ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -1998,8 +1998,8 @@
         const r = el.getBoundingClientRect();
         return [el.dataset.sortId, { top: r.top - listEl.getBoundingClientRect().top, height: r.height, bg: getComputedStyle(el).backgroundColor }];
       }));
-      // 完了したタスクは下にまとめる
-      listEl.innerHTML = [...todos].sort((a, b) => !!a.done - !!b.done).map(t => `
+      // 期限の近い順（期限なしは後ろ）、完了したタスクは下にまとめる
+      listEl.innerHTML = [...todos].sort((a, b) => !!a.done - !!b.done || (a.date || '9999').localeCompare(b.date || '9999')).map(t => `
         <div data-sort-id="${t.id}" onclick="openTodoDetail('${t.id}')" class="bg-card ${t.done ? 'todo-done' : ''} border border-borderSubtle rounded-2xl p-3.5 shadow-sm flex items-start gap-3 cursor-pointer">
           <button type="button" onclick="event.stopPropagation(); toggleTodo('${t.id}')" role="checkbox" aria-checked="${!!t.done}" aria-label="完了にする" class="w-6 h-6 rounded-md border-2 flex items-center justify-center text-sm font-bold shrink-0 ${t.done ? 'bg-terracotta border-terracotta text-white' : 'bg-cream border-inkMuted text-transparent'}">✓</button>
           <div class="flex-1 min-w-0 space-y-1">
@@ -3336,7 +3336,7 @@
 
     let moneyPeriods = loadData(KEYS.money, null);
     if (!Array.isArray(moneyPeriods) || !moneyPeriods.length) moneyPeriods = [DEFAULT_MONEY_PERIOD()];
-    let currentMoneyPeriodId = moneyPeriods[0].id;
+    let currentMoneyPeriodId = (moneyPeriods.find(p => p.id === localStorage.getItem('money_last_period')) || moneyPeriods[0]).id;
     let moneyView = 'input';
     const moneyEditMode = { incomes: false, fixed: false, social: false };
     const getMoneyPeriod = () => moneyPeriods.find(p => p.id === currentMoneyPeriodId) || moneyPeriods[0];
@@ -3482,6 +3482,7 @@
     };
 
     const renderMoney = () => {
+      localStorage.setItem('money_last_period', currentMoneyPeriodId);
       const sel = document.getElementById('money-period-select');
       const p = getMoneyPeriod();
       currentMoneyPeriodId = p.id;
