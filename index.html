@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>me</title>
+  <title>日常サポートノートアプリ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -1151,6 +1151,7 @@
         <div class="text-xs font-bold text-ink">クラウド同期 (Firebase)</div>
         <div id="fb-auth-status" class="text-[11px] text-inkMuted">未ログイン（この端末に保存中）</div>
         <button type="button" id="fb-login-btn" class="w-full py-2 bg-accentBlue text-white rounded-full text-xs font-bold">Googleでログインして同期</button>
+        <button type="button" id="cloud-pull-btn" class="w-full py-2 bg-cream border border-borderSubtle rounded-full text-xs font-bold text-inkMuted">クラウドから読み込む</button>
         <button type="button" id="fb-logout-btn" class="hidden w-full py-2 bg-cream border border-borderSubtle rounded-full text-xs font-bold text-inkMuted">ログアウト</button>
       </div>
     </div>
@@ -1274,11 +1275,14 @@
       tabThemes: 'daily_note_tab_themes_v1',
     };
 
+    // まだ何も入力していない端末の目印（最初の同期は確認なしでクラウドを読み込む）
+    if (!Object.values(KEYS).some(k => localStorage.getItem(k) !== null)) localStorage.setItem('fresh_device', '1');
     const loadData = (k, fallback) => {
       try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
       catch { return fallback; }
     };
     const saveData = (k, v) => {
+      localStorage.removeItem('fresh_device');
       try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
       if (window.__fbSave) window.__fbSave(k, v);
     };
@@ -1505,7 +1509,7 @@
     if (!cats.winsSeeded) {
       cats.thanks = [...new Set(['人', 'ご飯', '景色', '音楽', '映像', '趣味', '日常', 'ラッキー', '自分', ...(cats.thanks || [])])];
       cats.winsSeeded = true;
-      saveData(KEYS.cats, cats);
+      localStorage.setItem(KEYS.cats, JSON.stringify(cats));
     }
     const getCats = (type) => cats[type] || DEFAULT_CATS[type] || [];
     let editingCatType = 'todo';
@@ -4067,44 +4071,75 @@
       const provider = new GoogleAuthProvider();
       let currentUser = null;
 
+      const showState = (msg) => { statusEl.textContent = `${currentUser?.email || ''}　${msg}`; };
+      const now = () => new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+      // synced_キー ＝ この端末とクラウドが最後に一致した内容。どちらが変わったかの判断に使う
+      const upload = async (key, raw) => {
+        await setDoc(doc(db, "users", currentUser.uid, "data", key), { value: raw, updatedAt: Date.now() });
+        localStorage.setItem(`synced_${currentUser.uid}_${key}`, raw);
+      };
+
       window.__fbSave = async (key, val) => {
         if (!currentUser) return;
-        try {
-          await setDoc(doc(db, "users", currentUser.uid, "data", key), { value: JSON.stringify(val), updatedAt: Date.now() });
-        } catch (e) { console.error("Firebase save error:", e); }
+        try { await upload(key, JSON.stringify(val)); showState(`保存しました ${now()}`); }
+        catch (e) { console.error("Firebase save error:", e); showState(`保存できません（${e.code || e.message}）`); }
       };
 
-      const syncFromCloud = async (uid) => {
-        const cloud = {};
+      let syncing = false;
+      const syncFromCloud = async (forceCloud = false) => {
+        if (syncing || !currentUser) return;
+        syncing = true;
         try {
+          showState('同期中…');
+          const uid = currentUser.uid, pull = {}, push = {}, clash = {};
+          const fresh = forceCloud || localStorage.getItem('fresh_device') === '1';
+          let found = 0;
           for (const k of Object.values(KEYS)) {
             const snap = await getDoc(doc(db, "users", uid, "data", k));
-            if (snap.exists() && snap.data().value) cloud[k] = snap.data().value;
+            const cloud = snap.exists() ? snap.data().value : null;
+            const local = localStorage.getItem(k);
+            const base = localStorage.getItem(`synced_${uid}_${k}`);
+            if (cloud !== null) found++;
+            if (fresh) { if (cloud !== null && cloud !== local) pull[k] = cloud; else if (local !== null) localStorage.setItem(`synced_${uid}_${k}`, local); }
+            else if (cloud === local) { if (cloud !== null) localStorage.setItem(`synced_${uid}_${k}`, cloud); }
+            else if (cloud === null) { if (local !== base) push[k] = local; }
+            else if (local === null || local === base) pull[k] = cloud;   // クラウドだけ変わった
+            else if (cloud === base) push[k] = local;                     // この端末だけ変わった
+            else clash[k] = cloud;                                        // 両方違う
           }
-        } catch (e) { console.error("Firebase load error:", e); showToast("クラウドを読み込めませんでした"); return; }
-
-        const differs = Object.keys(cloud).some(k => { const v = localStorage.getItem(k); return v !== null && v !== cloud[k]; });
-        // 中身が違うときは、勝手に上書きせず必ず確認する
-        if (differs && !confirm("クラウドとこの端末のデータが違います。\n\nOK：クラウドのデータを読み込む（この端末の内容は上書き）\nキャンセル：この端末のデータをクラウドに保存する")) {
-          for (const k of Object.values(KEYS)) {
-            const v = localStorage.getItem(k);
-            if (v !== null) await window.__fbSave(k, JSON.parse(v));
+          if (fresh && !found) {
+            // クラウドが空なら、この端末の内容は勝手に送らない
+            showState('クラウドにはまだデータがありません'); return;
           }
-          return;
-        }
-        let updated = false;
-        for (const k of Object.values(KEYS)) {
-          const old = localStorage.getItem(k);
-          if (cloud[k]) {
-            if (old !== cloud[k]) { localStorage.setItem(k, cloud[k]); updated = true; }
-          } else if (old !== null) {
-            await window.__fbSave(k, JSON.parse(old));
+          localStorage.removeItem('fresh_device');
+          if (Object.keys(clash).length) {
+            const useCloud = confirm("クラウドとこの端末のデータが違います。\n\nOK：クラウドのデータを読み込む（別の端末の内容を持ってくるとき）\nキャンセル：この端末のデータをクラウドに保存する");
+            for (const k of Object.keys(clash)) {
+              if (useCloud) pull[k] = clash[k]; else push[k] = localStorage.getItem(k);
+            }
           }
-        }
-        if (updated) location.reload();
+          for (const [k, raw] of Object.entries(push)) await upload(k, raw);
+          for (const [k, raw] of Object.entries(pull)) {
+            const old = localStorage.getItem(k);
+            if (old !== null) localStorage.setItem("backup_" + k, old);
+            localStorage.setItem(k, raw);
+            localStorage.setItem(`synced_${uid}_${k}`, raw);
+          }
+          if (Object.keys(pull).length) return location.reload();
+          showState(`同期しました ${now()}`);
+        } catch (e) {
+          console.error("Firebase sync error:", e);
+          showState(`同期できません（${e.code || e.message}）`);
+        } finally { syncing = false; }
       };
+      // アプリに戻ってきたときも取り込む
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromCloud(); });
+      document.getElementById('cloud-pull-btn').addEventListener('click', () => {
+        if (!currentUser) return showToast('先にログインしてください');
+        if (confirm('この端末の内容を、クラウドのデータで置き換えますか？')) syncFromCloud(true);
+      });
 
-      loginBtn?.addEventListener("click", () => signInWithPopup(auth, provider).catch(e => showToast("ログインに失敗しました")));
+      loginBtn?.addEventListener("click", () => signInWithPopup(auth, provider).catch(e => { statusEl.textContent = `ログインできません（${e.code || e.message}）`; showToast("ログインに失敗しました"); }));
       logoutBtn?.addEventListener("click", () => signOut(auth));
 
       onAuthStateChanged(auth, async (user) => {
@@ -4113,10 +4148,7 @@
           statusEl.textContent = `同期中: ${user.email || user.displayName}`;
           loginBtn.classList.add("hidden");
           logoutBtn.classList.remove("hidden");
-          if (!sessionStorage.getItem("fb_synced_" + user.uid)) {
-            sessionStorage.setItem("fb_synced_" + user.uid, "1");
-            await syncFromCloud(user.uid);
-          }
+          await syncFromCloud();
         } else {
           statusEl.textContent = "未ログイン（この端末に保存中）";
           loginBtn.classList.remove("hidden");
